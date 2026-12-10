@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QueueFlow Hybrid AIoT | نظام تنظيم الطوابير الذكي للعيادات</title>
+  <title>QueueFlow Hybrid AIoT | نظام تنظيم الطوابير ومواعيد وحسابات العيادة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -93,9 +93,8 @@
       color: #fff;
       box-shadow: 0 4px 14px rgba(15, 118, 110, 0.28);
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 118, 110, 0.35); }
+    .btn-primary:hover { transform: translateY(-2px); }
     .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { filter: brightness(0.95); transform: translateY(-1px); }
     .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--border); }
     .btn-outline:hover { background: #f0fdfa; border-color: var(--primary); }
     .btn-danger { background: var(--danger); color: #fff; }
@@ -103,7 +102,7 @@
 
     /* Hero */
     .hero {
-      padding: 64px 0 52px;
+      padding: 60px 0 48px;
       background: radial-gradient(circle at top right, #ccfbf1 0%, #f8fafc 58%);
     }
     .hero-grid {
@@ -125,16 +124,15 @@
       margin-bottom: 14px;
     }
     .hero h1 {
-      font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
       font-weight: 900;
       line-height: 1.25;
       margin-bottom: 16px;
-      color: #0f172a;
     }
-    .hero p { font-size: 1.06rem; color: var(--muted); margin-bottom: 24px; }
+    .hero p { font-size: 1.05rem; color: var(--muted); margin-bottom: 24px; }
     .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
 
-    /* Live Patient Booking Widget on Hero */
+    /* Patient Booking Card */
     .patient-box {
       background: var(--surface);
       border: 2px solid #99f6e4;
@@ -165,11 +163,10 @@
     }
 
     /* Sections */
-    section { padding: 56px 0; }
-    .section-head { text-align: center; max-width: 700px; margin: 0 auto 38px; }
-    .section-head h2 { font-size: 1.95rem; font-weight: 900; color: #0f172a; margin-bottom: 8px; }
+    section { padding: 52px 0; }
+    .section-head { text-align: center; max-width: 700px; margin: 0 auto 36px; }
+    .section-head h2 { font-size: 1.9rem; font-weight: 900; margin-bottom: 8px; }
     .section-head p { color: var(--muted); }
-
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
 
@@ -184,6 +181,55 @@
     .card p { color: var(--muted); font-size: 0.95rem; }
     .card-problem { border-top: 4px solid var(--danger); }
     .card-solution { border-top: 4px solid var(--primary); }
+
+    /* Public Clinic Schedule Table */
+    .schedule-card {
+      background: #ffffff;
+      border: 2px solid #99f6e4;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .schedule-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .schedule-table-wrap { overflow-x: auto; }
+    .schedule-table { width: 100%; border-collapse: collapse; font-size: 0.96rem; }
+    .schedule-table th, .schedule-table td {
+      padding: 14px 16px;
+      text-align: start;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .schedule-table th {
+      background: #f0fdfa;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+    .schedule-table tr:last-child td { border-bottom: none; }
+    .schedule-table tr.today-row { background: #f0fdf4; font-weight: 700; }
+    .status-open {
+      background: #dcfce7;
+      color: #166534;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-block;
+    }
+    .status-closed {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-block;
+    }
 
     /* Pricing */
     .price-card { display: flex; flex-direction: column; justify-content: space-between; }
@@ -209,22 +255,23 @@
     .modal {
       background: #fff;
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       border-radius: 20px;
       padding: 28px;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
     }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; }
-    .form-group input {
+    .form-group input, .form-group select {
       width: 100%;
       padding: 10px 13px;
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
       font-family: inherit;
       font-size: 0.98rem;
+      background: #fff;
     }
-    .form-group input:focus { outline: none; border-color: var(--primary); }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
     .error-msg { color: var(--danger); font-size: 0.88rem; font-weight: 700; margin-bottom: 12px; display: none; }
 
     /* Dashboard */
@@ -259,6 +306,7 @@
     .badge.online .dot { background: #16a34a; box-shadow: 0 0 8px #16a34a; }
     .badge.offline { background: #fee2e2; color: #991b1b; }
     .badge.offline .dot { background: #dc2626; }
+    .role-badge { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
 
     .kpi-grid {
       display: grid;
@@ -278,14 +326,20 @@
       color: #fff;
     }
     .kpi-card.highlight .kpi-title, .kpi-card.highlight .kpi-sub { color: #ccfbf1; }
+    .kpi-card.gold {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+    }
+    .kpi-card.gold .kpi-title, .kpi-card.gold .kpi-sub { color: #e0f2fe; }
     .kpi-title { font-size: 0.9rem; color: var(--muted); font-weight: 700; }
-    .kpi-val { font-size: 2.4rem; font-weight: 900; margin: 6px 0; }
+    .kpi-val { font-size: 2.2rem; font-weight: 900; margin: 6px 0; }
     .kpi-sub { font-size: 0.82rem; color: var(--primary); font-weight: 700; }
 
     .dash-main {
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
       gap: 22px;
+      margin-bottom: 24px;
     }
     .action-grid {
       display: grid;
@@ -294,12 +348,12 @@
       margin-top: 14px;
     }
     .action-btn {
-      padding: 16px 12px;
+      padding: 15px 12px;
       border-radius: 14px;
       border: none;
       font-family: inherit;
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       cursor: pointer;
       color: #fff;
       transition: transform 0.15s ease;
@@ -310,18 +364,60 @@
     .btn-recall { background: #d97706; }
     .btn-reset { background: #dc2626; }
 
+    /* Doctor Financial Section */
+    #doctorFinanceSection {
+      background: #ffffff;
+      border: 2px solid #bae6fd;
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .finance-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 20px;
+    }
+    .fee-settings {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      background: #f0f9ff;
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      align-items: end;
+    }
+    .ledger-table-wrap { overflow-x: auto; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 12px 14px; text-align: start; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 800; }
+    .pill-type {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .pill-exam { background: #dcfce7; color: #166534; }
+    .pill-consult { background: #e0f2fe; color: #075985; }
+
     /* Lobby TV Banner */
     .tv-banner {
-      margin-top: 22px;
+      margin-top: 20px;
       background: #0f172a;
       color: #fff;
       border-radius: 18px;
-      padding: 22px;
+      padding: 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
     }
     canvas { width: 100%; height: 210px; display: block; }
 
@@ -373,6 +469,7 @@
         <span>QueueFlow <small style="font-size:0.75rem; color:var(--primary);">AIoT</small></span>
       </a>
       <div class="nav-actions">
+        <a href="#clinic-schedule" class="btn btn-outline btn-sm" id="navScheduleBtn" style="text-decoration:none;" data-i18n="navSchedule">مواعيد العيادة</a>
         <button class="btn btn-outline btn-sm" id="langToggle" onclick="toggleLanguage()">EN</button>
         <button class="btn btn-primary btn-sm" id="navLoginBtn" onclick="openLoginModal()" data-i18n="navLogin">دخول الطبيب والسكرتارية</button>
         <button class="btn btn-danger btn-sm" id="navLogoutBtn" style="display:none;" onclick="logout()" data-i18n="navLogout">تسجيل خروج</button>
@@ -385,12 +482,12 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <span class="pill" data-i18n="heroPill">نظام هجين لتنظيم الطوابير بالعيادات ومراكز الخدمات</span>
-          <h1 data-i18n="heroTitle">وداعاً لتكدس غرف الانتظار.. طابور عيادتك الآن ذكي بدون تطبيقات أو ورق</h1>
-          <p data-i18n="heroDesc">يجمع QueueFlow بين وحدة هاردوير منخفضة التكلفة (ESP32) ومنصة سحابية فورية؛ يمسح المريض كود QR لمتابعة دوره من هاتفه، بينما تمنح السكرتارية تذاكر فورية لكبار السن بضغطة زر.</p>
+          <span class="pill" data-i18n="heroPill">نظام هجين لتنظيم الطوابير وإدارة حسابات العيادات</span>
+          <h1 data-i18n="heroTitle">وداعاً لتكدس غرف الانتظار.. طابور عيادتك وحساباتك الآن في مكان واحد</h1>
+          <p data-i18n="heroDesc">يجمع QueueFlow بين وحدة هاردوير منخفضة التكلفة (ESP32) ومنصة سحابية فورية؛ يمسح المريض كود QR لمتابعة دوره، بينما يتابع الطبيب إيرادات العيادة الكلية لحظة بلحظة.</p>
           <div class="hero-cta">
-            <button class="btn btn-primary" onclick="openLoginModal()" data-i18n="heroPrimaryBtn">لوحة تحكم العيادة والطبيب</button>
-            <a href="#business-model" class="btn btn-outline" style="text-decoration:none;" data-i18n="heroSecondaryBtn">نموذج العمل والباقات</a>
+            <button class="btn btn-primary" onclick="openLoginModal()" data-i18n="heroPrimaryBtn">دخول لوحة الطبيب / السكرتارية</button>
+            <a href="#clinic-schedule" class="btn btn-outline" style="text-decoration:none;" data-i18n="heroScheduleBtn">جدول مواعيد العيادة</a>
           </div>
         </div>
 
@@ -398,7 +495,7 @@
         <div class="patient-box">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong style="color:var(--primary-dark); font-size:1.1rem;" data-i18n="qrBoxTitle">بوابة حجز المريض الفورية (QR Flow)</strong>
-            <span class="badge online" id="heroLiveBadge"><span class="dot"></span> <span data-i18n="liveSync">متصل لحظياً</span></span>
+            <span class="badge online"><span class="dot"></span> <span data-i18n="liveSync">متصل لحظياً</span></span>
           </div>
 
           <div class="lcd-mock">
@@ -413,7 +510,13 @@
           </div>
 
           <div class="form-group" style="margin-bottom:10px;">
-            <input type="text" id="patientNameInput" placeholder="اكتب اسم المريض (اختياري)..." data-i18n-placeholder="patientPlaceholder" />
+            <input type="text" id="patientNameInput" placeholder="اكتب اسم المريض (اختياري)..." />
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <select id="patientVisitType">
+              <option value="exam" data-i18n="optExam">كشف جديد (New Examination)</option>
+              <option value="consult" data-i18n="optConsult">استشارة / إعادة (Follow-up)</option>
+            </select>
           </div>
           <button class="btn btn-accent" style="width:100%;" onclick="bookPatientTicket()" data-i18n="bookBtn">احجز رقمك في الطابور الآن</button>
 
@@ -428,52 +531,68 @@
       </div>
     </section>
 
-    <!-- Problem & Hybrid Solution -->
-    <section id="problem-solution">
+    <!-- Public Clinic Schedule Section (Visible Outside for All Patients) -->
+    <section id="clinic-schedule" style="padding-top: 24px;">
       <div class="container">
-        <div class="section-head">
-          <h2 data-i18n="psTitle">لماذا QueueFlow Hybrid AIoT؟</h2>
-          <p data-i18n="psSub">صُمم ليناسب واقع العيادات ومراكز التحاليل في مصر، ويخدم جميع الأعمار في طابور واحد متزامن.</p>
-        </div>
-        <div class="grid-2">
-          <div class="card card-problem">
-            <h3 data-i18n="probTitle">المشكلة المجتمعية والاقتصادية</h3>
-            <p data-i18n="probDesc">انتظار المرضى لساعات في صالات مزدحمة يرفع خطر العدوى ويسبب مشاحنات مع السكرتارية، بينما تتجاوز تكلفة أنظمة الطوابير التقليدية 15,000 جنيه وتحتاج صيانة وورقاً حرارياً باستمرار.</p>
+        <div class="schedule-card">
+          <div class="schedule-header">
+            <div>
+              <span class="pill" style="margin-bottom:6px;" data-i18n="schedBadge">مواعيد العمل الرسمية</span>
+              <h2 style="font-size:1.65rem; color:#0f172a;" data-i18n="schedTitle">جدول مواعيد عيادة د. فودين</h2>
+              <p style="color:var(--muted); font-size:0.93rem;" data-i18n="schedSub">يرجى الحجز الإلكتروني عبر البوابة أعلاه خلال ساعات العمل لضمان أولوية الدخول.</p>
+            </div>
+            <div style="text-align:end;">
+              <span class="badge online" style="font-size:0.9rem; padding:8px 16px;">
+                <span class="dot"></span>
+                <span data-i18n="clinicOpenNow">العيادة مفتوحة الآن وتستقبل الحجوزات</span>
+              </span>
+              <div style="font-size:0.84rem; color:var(--muted); margin-top:6px;" id="publicFeeBanner">
+                سعر الكشف: 300 ج.م | الاستشارة: 100 ج.م
+              </div>
+            </div>
           </div>
-          <div class="card card-solution">
-            <h3 data-i18n="solTitle">الحل الهجين (Hybrid Flow)</h3>
-            <p data-i18n="solDesc">مساران في طابور واحد: مسار QR للهواتف الذكية مع تنبيه اهتزاز قبل الدور، ومسار Walk-in بضغطة زر لكبار السن وأصحاب الهواتف التقليدية مع شاشة انتظار ناطقة بالعربية.</p>
+
+          <div class="schedule-table-wrap">
+            <table class="schedule-table">
+              <thead>
+                <tr>
+                  <th data-i18n="thDay">اليوم</th>
+                  <th data-i18n="thHours">مواعيد الكشف</th>
+                  <th data-i18n="thPeriod">الفترة</th>
+                  <th data-i18n="thStatus">حالة العيادة</th>
+                </tr>
+              </thead>
+              <tbody id="publicScheduleBody">
+                <!-- Populated dynamically in AR/EN -->
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Hardware & Features -->
-    <section style="background:#ffffff;">
+    <!-- Problem & Hybrid Solution -->
+    <section id="problem-solution">
       <div class="container">
         <div class="section-head">
-          <h2 data-i18n="featTitle">مكونات المنظومة الذكية</h2>
-          <p data-i18n="featSub">تكامل بين الهاردوير المُصنّع رقمياً في كريتيفا بني سويف والمنصة السحابية.</p>
+          <h2 data-i18n="psTitle">لماذا QueueFlow Hybrid AIoT؟</h2>
+          <p data-i18n="psSub">صُمم ليناسب واقع العيادات ومراكز التحاليل في مصر، ويخدم المرضى والأطباء في منظومة متكاملة.</p>
         </div>
-        <div class="grid-3">
-          <div class="card">
-            <h3 data-i18n="f1Title">وحدة ESP32 + شاشة LCD 16x2</h3>
-            <p data-i18n="f1Desc">تعرض الرقم الحالي وإجمالي الحجوزات وعدد المنتظرين مع 4 أزرار تحكم فيزيائية وصفارة تنبيه (Buzzer) وعمل مستمر حتى عند انقطاع الإنترنت.</p>
+        <div class="grid-2">
+          <div class="card card-problem">
+            <h3 data-i18n="probTitle">المشكلة المجتمعية والاقتصادية</h3>
+            <p data-i18n="probDesc">تكدس المرضى في صالات الانتظار، وغياب الشفافية المالية للطبيب حول إجمالي الكشوفات والاستشارات اليومية، مع ارتفاع تكلفة الأنظمة التقليدية لأكثر من 15,000 جنيه.</p>
           </div>
-          <div class="card">
-            <h3 data-i18n="f2Title">صفر تطبيقات وصفر أوراق</h3>
-            <p data-i18n="f2Desc">يمسح المريض كود QR المحفور بالليزر على الجهاز فتفتح صفحة الحجز فوراً دون تحميل أي تطبيق أو استهلاك ورق حراري.</p>
-          </div>
-          <div class="card">
-            <h3 data-i18n="f3Title">شاشة صالة الانتظار الناطقة</h3>
-            <p data-i18n="f3Desc">إمكانية تشغيل أي شاشة أو تلفاز بالعيادة ليعرض الرقم الحالي وينطق نداء المريض صوتياً باللغة العربية بوضوح.</p>
+          <div class="card card-solution">
+            <h3 data-i18n="solTitle">الحل الهجين والمالي الذكي</h3>
+            <p data-i18n="solDesc">حجز فوري بالـ QR أو بضغطة زر لكبار السن، مع حساب خاص للدكتور يسجل تلقائياً كل كشف واستشارة ويحسب الإيراد اليومي والكلي للعيادة بدقة 100%.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Business Model & Pricing -->
-    <section id="business-model">
+    <section id="business-model" style="background:#ffffff;">
       <div class="container">
         <div class="section-head">
           <h2 data-i18n="priceTitle">نموذج العمل التجاري والباقات (Hardware + SaaS)</h2>
@@ -486,9 +605,9 @@
               <div class="price-tag">1,200 <small data-i18n="onceCurrency">ج.م للجهاز (مرة واحدة)</small></div>
               <div style="font-weight:800; color:var(--secondary); margin-bottom:10px;" data-i18n="saasSub">+ 150 ج.م / شهرياً اشتراك المنصة</div>
               <ul class="feature-list">
-                <li data-i18n="p1f1">جهاز QueueFlow ESP32 مع شاشة LCD و4 أزرار</li>
-                <li data-i18n="p1f2">لوحة تحكم الطبيب والسكرتارية + شاشة ناطقة</li>
-                <li data-i18n="p1f3">حجز QR لا محدود + إشعارات SMS لكبار السن</li>
+                <li data-i18n="p1f1">جهاز QueueFlow ESP32 مع شاشة LCD وصفارة تنبيه</li>
+                <li data-i18n="p1f2">حساب مالي مستقل للدكتور + حساب للسكرتارية</li>
+                <li data-i18n="p1f3">حجز QR لا محدود + جدول مواعيد وشاشة ناطقة</li>
               </ul>
             </div>
             <button class="btn btn-primary" onclick="openLoginModal()" data-i18n="pBtn">فتح لوحة التحكم</button>
@@ -501,7 +620,7 @@
               <div style="font-weight:800; color:var(--secondary); margin-bottom:10px;" data-i18n="saasSub2">+ 350 ج.م / شهرياً اشتراك المنصة</div>
               <ul class="feature-list">
                 <li data-i18n="p2f1">ربط الاستقبال مع غرف الكشف والأشعة</li>
-                <li data-i18n="p2f2">تحليلات أوقات الذروة ومتوسط وقت الكشف</li>
+                <li data-i18n="p2f2">تقارير إيرادات مفصلة لكل طبيب وتخصص</li>
                 <li data-i18n="p2f3">دعم فني واستبدال فوري للأجهزة</li>
               </ul>
             </div>
@@ -531,15 +650,16 @@
     <div class="container">
       <div class="dash-topbar">
         <div>
-          <h2 style="font-size:1.35rem; color:var(--primary-dark);" data-i18n="dashTitle">لوحة تحكم العيادة والسكرتارية - QueueFlow</h2>
+          <h2 style="font-size:1.35rem; color:var(--primary-dark);" id="dashHeaderTitle">لوحة تحكم العيادة - حساب الدكتور</h2>
           <small style="color:var(--muted);" id="lastUpdateText">--</small>
         </div>
         <div class="status-badges">
+          <span class="badge role-badge" id="activeRoleBadge">حساب الدكتور (صلاحية كاملة + الحسابات)</span>
           <span class="badge" id="mqttBadge"><span class="dot"></span> <span id="mqttStatusText">HiveMQ: جاري الاتصال...</span></span>
           <span class="badge offline" id="espBadge"><span class="dot"></span> <span id="espStatusText">ESP32: غير متصل</span></span>
           <label class="badge" style="cursor:pointer; background:#ccfbf1; color:#0f766e;">
             <input type="checkbox" id="simToggle" onchange="toggleSimulation()" />
-            <span data-i18n="simLabel">وضع المحاكاة للعرض</span>
+            <span data-i18n="simLabel">وضع المحاكاة</span>
           </label>
         </div>
       </div>
@@ -549,7 +669,7 @@
         <div class="kpi-card highlight">
           <div class="kpi-title" data-i18n="kServing">الرقم الحالي بالكشف (NOW SERVING)</div>
           <div class="kpi-val" id="dashServing">00</div>
-          <div class="kpi-sub" id="dashCurrentPatient" data-i18n="noPatient">لا يوجد مريض حالياً</div>
+          <div class="kpi-sub" id="dashCurrentPatient" data-i18n="noPatient">جاهز لاستقبال المرضى</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-title" data-i18n="kWaiting">عدد المنتظرين بالصالة</div>
@@ -561,18 +681,97 @@
           <div class="kpi-val" id="dashTotal">00</div>
           <div class="kpi-sub" data-i18n="hybridTag">هجين (QR + Walk-in)</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-title" data-i18n="kAvgTime">متوسط زمن الكشف</div>
-          <div class="kpi-val">8 <small style="font-size:1rem;">دقائق</small></div>
-          <div class="kpi-sub" data-i18n="peakNote">ساعة الذروة: 6:00 - 9:00 م</div>
+        <div class="kpi-card gold" id="kpiDoctorTotalCard">
+          <div class="kpi-title" data-i18n="kTotalRevenue">الحساب الكلي للدكتور (الإيرادات)</div>
+          <div class="kpi-val"><span id="docGrandTotal">0</span> <small style="font-size:1rem;">ج.م</small></div>
+          <div class="kpi-sub" id="docTodaySub">دخل اليوم: 0 ج.م</div>
+        </div>
+      </div>
+
+      <!-- Doctor Private Financial Account & Ledger (Visible ONLY to Doctor) -->
+      <div id="doctorFinanceSection">
+        <div class="finance-header">
+          <div>
+            <h3 style="font-size:1.3rem; color:#0c4a6e;" data-i18n="finTitle">الحساب المالي الكلي للدكتور وسجل الكشوفات</h3>
+            <p style="font-size:0.88rem; color:var(--muted);" data-i18n="finSub">يتم احتساب الإيراد تلقائياً بمجرد دخول كل مريض لغرفة الكشف، مع حفظ الرصيد التراكمي.</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="closeTodayShift()" data-i18n="btnCloseShift">ترحيل دخل اليوم للرصيد الكلي</button>
+            <button class="btn btn-danger btn-sm" onclick="resetAllFinance()" data-i18n="btnResetFin">تصفير السجل المالي</button>
+          </div>
+        </div>
+
+        <!-- Fee & Expense Configuration -->
+        <div class="fee-settings">
+          <div class="form-group" style="margin:0;">
+            <label data-i18n="lblExamFee">سعر الكشف الجديد (ج.م)</label>
+            <input type="number" id="examFeeInput" value="300" min="0" onchange="saveFeeSettings()" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label data-i18n="lblConsultFee">سعر الاستشارة / الإعادة (ج.م)</label>
+            <input type="number" id="consultFeeInput" value="100" min="0" onchange="saveFeeSettings()" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label data-i18n="lblExpenses">مصروفات اليوم (ج.م)</label>
+            <input type="number" id="expensesInput" value="0" min="0" onchange="recalculateFinance()" />
+          </div>
+          <div style="background:#fff; padding:12px 16px; border-radius:12px; border:1px solid #bae6fd;">
+            <div style="font-size:0.82rem; color:var(--muted); font-weight:700;" data-i18n="lblNetProfit">صافي ربح اليوم (بعد المصروفات)</div>
+            <strong style="font-size:1.45rem; color:var(--success);"><span id="docNetToday">0</span> ج.م</strong>
+          </div>
+        </div>
+
+        <!-- Summary Breakdown -->
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0;">
+            <span style="font-size:0.85rem; color:var(--muted);" data-i18n="cntExams">عدد الكشوفات اليوم</span>
+            <div style="font-size:1.5rem; font-weight:900; color:#0f172a;"><span id="countExams">0</span> <small style="font-size:0.85rem; color:var(--primary);">كشف</small></div>
+          </div>
+          <div style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0;">
+            <span style="font-size:0.85rem; color:var(--muted);" data-i18n="cntConsults">عدد الاستشارات اليوم</span>
+            <div style="font-size:1.5rem; font-weight:900; color:#0f172a;"><span id="countConsults">0</span> <small style="font-size:0.85rem; color:var(--secondary);">استشارة</small></div>
+          </div>
+          <div style="background:#f0fdf4; padding:14px; border-radius:12px; border:1px solid #bbf7d0;">
+            <span style="font-size:0.85rem; color:#166534;" data-i18n="prevAccum">الرصيد التراكمي السابق</span>
+            <div style="font-size:1.5rem; font-weight:900; color:#15803d;"><span id="accumulatedBalance">0</span> <small style="font-size:0.85rem;">ج.م</small></div>
+          </div>
+        </div>
+
+        <!-- Live Billing Table -->
+        <h4 style="margin-top:16px; color:#0f172a;" data-i18n="ledgerTitle">سجل المرضى والفواتير اليومية (يُحدّث تلقائياً عند دخول المريض)</h4>
+        <div class="ledger-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thTicket">رقم التذكرة</th>
+                <th data-i18n="thPatient">اسم المريض</th>
+                <th data-i18n="thType">نوع الزيارة</th>
+                <th data-i18n="thTime">وقت الدخول</th>
+                <th data-i18n="thAmount">القيمة (ج.م)</th>
+              </tr>
+            </thead>
+            <tbody id="billingTableBody">
+              <tr>
+                <td colspan="5" style="text-align:center; color:var(--muted);" data-i18n="emptyLedger">لم يتم إدخال مرضى لغرفة الكشف بعد. اضغط "المريض التالي" لبدء التسجيل.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
       <!-- Controls & Analytics -->
       <div class="dash-main">
         <div class="card">
-          <h3 data-i18n="ctrlTitle">أزرار التحكم الفورية (متزامنة مع أزرار الـ ESP32)</h3>
-          <p style="font-size:0.88rem; color:var(--muted);" data-i18n="ctrlSub">أي أمر تضغطه هنا ينفذ فوراً على شاشة الـ LCD وصفارة الإنذار بالعيادة.</p>
+          <h3 data-i18n="ctrlTitle">أزرار التحكم الفورية (متزامنة مع شاشة الـ ESP32)</h3>
+          <p style="font-size:0.88rem; color:var(--muted);" data-i18n="ctrlSub">عند الضغط على "المريض التالي" يتم تحديث شاشة الـ LCD وتسجيل قيمة الكشف في حساب الدكتور تلقائياً.</p>
+          
+          <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+            <select id="nextVisitCategory" style="padding:10px; border-radius:10px; border:1.5px solid #cbd5e1; font-family:inherit; font-weight:700;">
+              <option value="exam" data-i18n="nextAsExam">نوع الدخول القادم: كشف جديد</option>
+              <option value="consult" data-i18n="nextAsConsult">نوع الدخول القادم: استشارة</option>
+            </select>
+          </div>
+
           <div class="action-grid">
             <button class="action-btn btn-next" onclick="sendQueueCommand('NEXT')" data-i18n="btnNext">▶ المريض التالي (Next)</button>
             <button class="action-btn btn-walkin" onclick="sendQueueCommand('WALKIN')" data-i18n="btnWalkin">+ حجز يدوي (Walk-in)</button>
@@ -612,8 +811,14 @@
   <!-- Login Modal -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal">
-      <h3 style="margin-bottom:6px; color:var(--primary-dark);" data-i18n="modalTitle">دخول لوحة تحكم الطبيب والسكرتارية</h3>
-      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:16px;" data-i18n="modalSub">أدخل بيانات الاعتماد لإدارة الطابور والتحكم في جهاز العيادة.</p>
+      <h3 style="margin-bottom:6px; color:var(--primary-dark);" data-i18n="modalTitle">تسجيل الدخول للمنصة</h3>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;" data-i18n="modalSub">اختر نوع الحساب وأدخل بيانات الدخول:</p>
+      
+      <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:10px 12px; font-size:0.82rem; margin-bottom:14px; color:#0f766e;">
+        <div><strong>حساب الدكتور (الطابور + الحسابات):</strong> </div>
+        <div><strong>حساب السكرتارية (الطابور فقط):</strong> </div>
+      </div>
+
       <div class="error-msg" id="loginError" data-i18n="loginErr">اسم المستخدم أو كلمة المرور غير صحيحة!</div>
       <form onsubmit="handleLogin(event)">
         <div class="form-group">
@@ -635,76 +840,101 @@
   <!-- Footer -->
   <footer>
     <div class="container">
-      <div data-i18n="footerCopy">© 2026 QueueFlow Hybrid AIoT - نظام تنظيم الطوابير الذكي للعيادات</div>
+      <div data-i18n="footerCopy">© 2026 QueueFlow Hybrid AIoT - نظام تنظيم الطوابير ومواعيد وحسابات العيادات</div>
       <div class="bootcamp-badge">Developed in AI MAKER Bootcamp - CREATIVA x ROBOTECH</div>
     </div>
   </footer>
 
   <script>
-    // Startup Credentials & Isolated MQTT Namespace
-    const AUTH_USER = "foden";
-    const AUTH_PASS = "foden1254";
+    const ACCOUNTS = {
+      foden: { pass: "foden1254", role: "doctor", titleAr: "لوحة تحكم العيادة - حساب الدكتور (د. فودين)", titleEn: "Clinic Command Center - Doctor Account (Dr. Foden)" },
+      reception: { pass: "1234", role: "reception", titleAr: "لوحة الاستقبال والسكرتارية - QueueFlow", titleEn: "Reception Desk Dashboard - QueueFlow" }
+    };
+
     const TOPIC_PREFIX = "aimaker/queueflow-aiot-4m8x";
     const TOPIC_TELEMETRY = `${TOPIC_PREFIX}/telemetry`;
     const TOPIC_CONTROL   = `${TOPIC_PREFIX}/control`;
     const TOPIC_STATUS    = `${TOPIC_PREFIX}/status`;
 
     let currentLang = "ar";
+    let currentRole = null;
     let mqttClient = null;
     let brokerUrl = "wss://broker.hivemq.com:8884/mqtt";
     let simInterval = null;
 
-    // Queue State
+    // Clinic Working Schedule Data
+    const CLINIC_SCHEDULE = [
+      { dayIdx: 6, dayAr: "السبت", dayEn: "Saturday", hoursAr: "05:00 م - 10:00 م", hoursEn: "05:00 PM - 10:00 PM", periodAr: "فترة مسائية", periodEn: "Evening Shift", open: true },
+      { dayIdx: 0, dayAr: "الأحد", dayEn: "Sunday", hoursAr: "05:00 م - 10:00 م", hoursEn: "05:00 PM - 10:00 PM", periodAr: "فترة مسائية", periodEn: "Evening Shift", open: true },
+      { dayIdx: 1, dayAr: "الإثنين", dayEn: "Monday", hoursAr: "01:00 م - 04:00 م  |  06:00 م - 10:00 م", hoursEn: "01:00 PM - 04:00 PM  |  06:00 PM - 10:00 PM", periodAr: "صباحي ومسائي", periodEn: "Morning & Evening", open: true },
+      { dayIdx: 2, dayAr: "الثلاثاء", dayEn: "Tuesday", hoursAr: "05:00 م - 10:00 م", hoursEn: "05:00 PM - 10:00 PM", periodAr: "فترة مسائية", periodEn: "Evening Shift", open: true },
+      { dayIdx: 3, dayAr: "الأربعاء", dayEn: "Wednesday", hoursAr: "01:00 م - 04:00 م  |  06:00 م - 10:00 م", hoursEn: "01:00 PM - 04:00 PM  |  06:00 PM - 10:00 PM", periodAr: "صباحي ومسائي", periodEn: "Morning & Evening", open: true },
+      { dayIdx: 4, dayAr: "الخميس", dayEn: "Thursday", hoursAr: "04:00 م - 09:00 م", hoursEn: "04:00 PM - 09:00 PM", periodAr: "فترة مسائية", periodEn: "Evening Shift", open: true },
+      { dayIdx: 5, dayAr: "الجمعة", dayEn: "Friday", hoursAr: "إجازة أسبوعية", hoursEn: "Weekly Day Off", periodAr: "—", periodEn: "—", open: false }
+    ];
+
     let queueState = {
       serving: 0,
       total: 0,
       waiting: 0,
-      lastBookedByMe: null
+      lastBookedByMe: null,
+      patientsMap: {}
     };
+
+    let financeState = JSON.parse(localStorage.getItem("qf_doctor_finance")) || {
+      examFee: 300,
+      consultFee: 100,
+      accumulatedPrevious: 0,
+      todayRecords: []
+    };
+
     let trafficSeries = [3, 6, 9, 14, 18, 15, 11, 8];
 
     const i18n = {
       ar: {
+        navSchedule: "مواعيد العيادة",
         navLogin: "دخول الطبيب والسكرتارية",
         navLogout: "تسجيل خروج",
-        heroPill: "نظام هجين لتنظيم الطوابير بالعيادات ومراكز الخدمات",
-        heroTitle: "وداعاً لتكدس غرف الانتظار.. طابور عيادتك الآن ذكي بدون تطبيقات أو ورق",
-        heroDesc: "يجمع QueueFlow بين وحدة هاردوير منخفضة التكلفة (ESP32) ومنصة سحابية فورية؛ يمسح المريض كود QR لمتابعة دوره من هاتفه، بينما تمنح السكرتارية تذاكر فورية لكبار السن بضغطة زر.",
-        heroPrimaryBtn: "لوحة تحكم العيادة والطبيب",
-        heroSecondaryBtn: "نموذج العمل والباقات",
+        heroPill: "نظام هجين لتنظيم الطوابير وإدارة حسابات العيادات",
+        heroTitle: "وداعاً لتكدس غرف الانتظار.. طابور عيادتك وحساباتك الآن في مكان واحد",
+        heroDesc: "يجمع QueueFlow بين وحدة هاردوير منخفضة التكلفة (ESP32) ومنصة سحابية فورية؛ يمسح المريض كود QR لمتابعة دوره، بينما يتابع الطبيب إيرادات العيادة الكلية لحظة بلحظة.",
+        heroPrimaryBtn: "دخول لوحة الطبيب / السكرتارية",
+        heroScheduleBtn: "جدول مواعيد العيادة",
         qrBoxTitle: "بوابة حجز المريض الفورية (QR Flow)",
         liveSync: "متصل لحظياً",
         waitingLbl: "المنتظرون حالياً",
+        optExam: "كشف جديد (New Examination)",
+        optConsult: "استشارة / إعادة (Follow-up)",
         bookBtn: "احجز رقمك في الطابور الآن",
         yourTicketLbl: "تم إصدار تذكرتك الإلكترونية بنجاح!",
         ticketNumPrefix: "رقمك:",
+        schedBadge: "مواعيد العمل الرسمية",
+        schedTitle: "جدول مواعيد عيادة د. فودين",
+        schedSub: "يرجى الحجز الإلكتروني عبر البوابة أعلاه خلال ساعات العمل لضمان أولوية الدخول.",
+        clinicOpenNow: "العيادة مفتوحة الآن وتستقبل الحجوزات",
+        thDay: "اليوم",
+        thHours: "مواعيد الكشف",
+        thPeriod: "الفترة",
+        thStatus: "حالة العيادة",
         psTitle: "لماذا QueueFlow Hybrid AIoT؟",
-        psSub: "صُمم ليناسب واقع العيادات ومراكز التحاليل في مصر، ويخدم جميع الأعمار في طابور واحد متزامن.",
+        psSub: "صُمم ليناسب واقع العيادات ومراكز التحاليل في مصر، ويخدم المرضى والأطباء في منظومة متكاملة.",
         probTitle: "المشكلة المجتمعية والاقتصادية",
-        probDesc: "انتظار المرضى لساعات في صالات مزدحمة يرفع خطر العدوى ويسبب مشاحنات مع السكرتارية، بينما تتجاوز تكلفة أنظمة الطوابير التقليدية 15,000 جنيه وتحتاج صيانة وورقاً حرارياً باستمرار.",
-        solTitle: "الحل الهجين (Hybrid Flow)",
-        solDesc: "مساران في طابور واحد: مسار QR للهواتف الذكية مع تنبيه اهتزاز قبل الدور، ومسار Walk-in بضغطة زر لكبار السن وأصحاب الهواتف التقليدية مع شاشة انتظار ناطقة بالعربية.",
-        featTitle: "مكونات المنظومة الذكية",
-        featSub: "تكامل بين الهاردوير المُصنّع رقمياً في كريتيفا بني سويف والمنصة السحابية.",
-        f1Title: "وحدة ESP32 + شاشة LCD 16x2",
-        f1Desc: "تعرض الرقم الحالي وإجمالي الحجوزات وعدد المنتظرين مع 4 أزرار تحكم فيزيائية وصفارة تنبيه (Buzzer) وعمل مستمر حتى عند انقطاع الإنترنت.",
-        f2Title: "صفر تطبيقات وصفر أوراق",
-        f2Desc: "يمسح المريض كود QR المحفور بالليزر على الجهاز فتفتح صفحة الحجز فوراً دون تحميل أي تطبيق أو استهلاك ورق حراري.",
-        f3Title: "شاشة صالة الانتظار الناطقة",
-        f3Desc: "إمكانية تشغيل أي شاشة أو تلفاز بالعيادة ليعرض الرقم الحالي وينطق نداء المريض صوتياً باللغة العربية بوضوح.",
+        probDesc: "تكدس المرضى في صالات الانتظار، وغياب الشفافية المالية للطبيب حول إجمالي الكشوفات والاستشارات اليومية، مع ارتفاع تكلفة الأنظمة التقليدية لأكثر من 15,000 جنيه.",
+        solTitle: "الحل الهجين والمالي الذكي",
+        solDesc: "حجز فوري بالـ QR أو بضغطة زر لكبار السن، مع حساب خاص للدكتور يسجل تلقائياً كل كشف واستشارة ويحسب الإيراد اليومي والكلي للعيادة بدقة 100%.",
         priceTitle: "نموذج العمل التجاري والباقات (Hardware + SaaS)",
         priceSub: "أقل بنسبة 90% من الأنظمة التقليدية في السوق المصري مع عائد شهري مستدام.",
         p1Name: "باقة العيادات ومعامل التحاليل",
         onceCurrency: "ج.م للجهاز (مرة واحدة)",
         saasSub: "+ 150 ج.م / شهرياً اشتراك المنصة",
-        p1f1: "جهاز QueueFlow ESP32 مع شاشة LCD و4 أزرار",
-        p1f2: "لوحة تحكم الطبيب والسكرتارية + شاشة ناطقة",
-        p1f3: "حجز QR لا محدود + إشعارات SMS لكبار السن",
+        p1f1: "جهاز QueueFlow ESP32 مع شاشة LCD وصفارة تنبيه",
+        p1f2: "حساب مالي مستقل للدكتور + حساب للسكرتارية",
+        p1f3: "حجز QR لا محدود + جدول مواعيد وشاشة ناطقة",
         pBtn: "فتح لوحة التحكم",
         p2Name: "باقة المراكز الطبية والأشعة",
         saasSub2: "+ 350 ج.م / شهرياً اشتراك المنصة",
         p2f1: "ربط الاستقبال مع غرف الكشف والأشعة",
-        p2f2: "تحليلات أوقات الذروة ومتوسط وقت الكشف",
+        p2f2: "تقارير إيرادات مفصلة لكل طبيب وتخصص",
         p2f3: "دعم فني واستبدال فوري للأجهزة",
         p3Name: "اقتصاديات الوحدة (Unit Economics)",
         profitUnit: "ج.م صافي ربح / جهاز",
@@ -712,18 +942,36 @@
         p3f1: "صندوق MDF/أكريليك محفور بالليزر محلياً",
         p3f2: "هامش ربح مرتفع وقابلية توسع سريعة بالصعيد",
         p3f3: "تركيب ذاتي Plug & Play في دقيقتين",
-        dashTitle: "لوحة تحكم العيادة والسكرتارية - QueueFlow",
-        simLabel: "وضع المحاكاة للعرض",
+        simLabel: "وضع المحاكاة",
         kServing: "الرقم الحالي بالكشف (NOW SERVING)",
         noPatient: "جاهز لاستقبال المرضى",
         kWaiting: "عدد المنتظرين بالصالة",
         estZero: "الوقت المتوقع: 0 دقيقة",
         kTotal: "إجمالي حجوزات اليوم",
         hybridTag: "هجين (QR + Walk-in)",
-        kAvgTime: "متوسط زمن الكشف",
-        peakNote: "ساعة الذروة: 6:00 - 9:00 م",
-        ctrlTitle: "أزرار التحكم الفورية (متزامنة مع أزرار الـ ESP32)",
-        ctrlSub: "أي أمر تضغطه هنا ينفذ فوراً على شاشة الـ LCD وصفارة الإنذار بالعيادة.",
+        kTotalRevenue: "الحساب الكلي للدكتور (الإيرادات)",
+        finTitle: "الحساب المالي الكلي للدكتور وسجل الكشوفات",
+        finSub: "يتم احتساب الإيراد تلقائياً بمجرد دخول كل مريض لغرفة الكشف، مع حفظ الرصيد التراكمي.",
+        btnCloseShift: "ترحيل دخل اليوم للرصيد الكلي",
+        btnResetFin: "تصفير السجل المالي",
+        lblExamFee: "سعر الكشف الجديد (ج.م)",
+        lblConsultFee: "سعر الاستشارة / الإعادة (ج.م)",
+        lblExpenses: "مصروفات اليوم (ج.م)",
+        lblNetProfit: "صافي ربح اليوم (بعد المصروفات)",
+        cntExams: "عدد الكشوفات اليوم",
+        cntConsults: "عدد الاستشارات اليوم",
+        prevAccum: "الرصيد التراكمي السابق",
+        ledgerTitle: "سجل المرضى والفواتير اليومية (يُحدّث تلقائياً عند دخول المريض)",
+        thTicket: "رقم التذكرة",
+        thPatient: "اسم المريض",
+        thType: "نوع الزيارة",
+        thTime: "وقت الدخول",
+        thAmount: "القيمة (ج.م)",
+        emptyLedger: "لم يتم إدخال مرضى لغرفة الكشف بعد. اضغط \"المريض التالي\" لبدء التسجيل.",
+        ctrlTitle: "أزرار التحكم الفورية (متزامنة مع شاشة الـ ESP32)",
+        ctrlSub: "عند الضغط على \"المريض التالي\" يتم تحديث شاشة الـ LCD وتسجيل قيمة الكشف في حساب الدكتور تلقائياً.",
+        nextAsExam: "نوع الدخول القادم: كشف جديد",
+        nextAsConsult: "نوع الدخول القادم: استشارة",
         btnNext: "▶ المريض التالي (Next)",
         btnWalkin: "+ حجز يدوي (Walk-in)",
         btnRecall: "🔔 إعادة نداء (Recall)",
@@ -734,56 +982,59 @@
         chartTitle: "تحليل تدفق المرضى خلال ساعات العمل",
         advTitle: "إعدادات الاتصال السحابي المتقدمة (HiveMQ MQTT)",
         reconnectBtn: "إعادة الاتصال بالخادم",
-        modalTitle: "دخول لوحة تحكم الطبيب والسكرتارية",
-        modalSub: "أدخل بيانات الاعتماد لإدارة الطابور والتحكم في جهاز العيادة.",
+        modalTitle: "تسجيل الدخول للمنصة",
+        modalSub: "اختر نوع الحساب وأدخل بيانات الدخول:",
         loginErr: "اسم المستخدم أو كلمة المرور غير صحيحة!",
         userLbl: "اسم المستخدم (Username)",
         passLbl: "كلمة المرور (Password)",
         cancelBtn: "إلغاء",
         submitLoginBtn: "دخول المنصة",
-        footerCopy: "© 2026 QueueFlow Hybrid AIoT - نظام تنظيم الطوابير الذكي للعيادات"
+        footerCopy: "© 2026 QueueFlow Hybrid AIoT - نظام تنظيم الطوابير ومواعيد وحسابات العيادات"
       },
       en: {
-        navLogin: "Clinic Staff Login",
+        navSchedule: "Clinic Schedule",
+        navLogin: "Doctor & Staff Login",
         navLogout: "Logout",
-        heroPill: "Hybrid AIoT Queue Management for Clinics & Service Centers",
-        heroTitle: "End Waiting Room Crowds.. Smart Queueing With Zero Apps & Zero Paper",
-        heroDesc: "QueueFlow combines a low-cost ESP32 hardware terminal with an instant cloud web platform; patients scan a QR code to track their turn while reception books walk-ins with one click.",
-        heroPrimaryBtn: "Open Clinic Dashboard",
-        heroSecondaryBtn: "Business Model & Tiers",
+        heroPill: "Hybrid Queue Management & Clinic Financial Platform",
+        heroTitle: "End Waiting Room Crowds.. Your Clinic Queue & Revenue Ledger in One Place",
+        heroDesc: "QueueFlow pairs a low-cost ESP32 terminal with an instant cloud web platform; patients scan a QR code to track their turn while doctors track total clinic revenue in real time.",
+        heroPrimaryBtn: "Doctor / Reception Login",
+        heroScheduleBtn: "Clinic Working Hours",
         qrBoxTitle: "Instant Patient QR Booking",
         liveSync: "Live Sync",
         waitingLbl: "Currently Waiting",
+        optExam: "New Examination",
+        optConsult: "Consultation / Follow-up",
         bookBtn: "Book Your Queue Number Now",
         yourTicketLbl: "Your Digital Ticket is Ready!",
         ticketNumPrefix: "Your Number:",
+        schedBadge: "Official Working Hours",
+        schedTitle: "Dr. Foden Clinic Weekly Schedule",
+        schedSub: "Book your digital ticket above during clinic hours for priority admission.",
+        clinicOpenNow: "Clinic is Open Now & Accepting Bookings",
+        thDay: "Day",
+        thHours: "Working Hours",
+        thPeriod: "Shift",
+        thStatus: "Status",
         psTitle: "Why QueueFlow Hybrid AIoT?",
-        psSub: "Engineered for Egyptian clinics and diagnostic labs, serving all generations in one synchronized queue.",
+        psSub: "Built for Egyptian clinics and diagnostic labs, serving patients and doctors in one seamless platform.",
         probTitle: "The Socio-Economic Problem",
-        probDesc: "Hours of waiting in crowded rooms increase infection risks and receptionist friction, while traditional queue systems cost over 15,000 EGP plus ongoing thermal paper and maintenance.",
-        solTitle: "The Hybrid Solution",
-        solDesc: "Two flows in one queue: QR Web Flow for smartphone users with vibration alerts, and one-tap Walk-in flow for seniors with an Arabic voice-announcing lobby display.",
-        featTitle: "Smart Ecosystem Components",
-        featSub: "Hardware fabricated at Creativa Beni Suef paired with an instant cloud platform.",
-        f1Title: "ESP32 Unit + 16x2 LCD Display",
-        f1Desc: "Displays current serving number, total tickets, and waiting count with 4 physical buttons, active buzzer, and offline resilience.",
-        f2Title: "Zero Apps & Zero Thermal Paper",
-        f2Desc: "Patients scan the laser-engraved QR code on the unit to open their live ticket immediately without installing any app.",
-        f3Title: "Arabic Voice Lobby Display",
-        f3Desc: "Turn any clinic screen into a live queue board that announces patient numbers in clear Arabic speech.",
+        probDesc: "Crowded waiting rooms, lack of real-time financial visibility for doctors on daily examinations vs. consultations, and legacy systems costing over 15,000 EGP.",
+        solTitle: "Smart Hybrid & Financial Solution",
+        solDesc: "Instant QR or one-tap Walk-in booking for seniors, plus a dedicated Doctor Account that automatically logs every visit and calculates daily and total clinic revenue.",
         priceTitle: "Business Model & Pricing (Hardware + SaaS)",
         priceSub: "90% more affordable than legacy queue systems with recurring SaaS revenue.",
         p1Name: "Clinics & Labs Tier",
         onceCurrency: "EGP Hardware (One-time)",
         saasSub: "+ 150 EGP / month Cloud SaaS",
-        p1f1: "QueueFlow ESP32 terminal with LCD & 4 buttons",
-        p1f2: "Doctor/Reception dashboard + Voice Lobby Display",
-        p1f3: "Unlimited QR bookings + SMS alerts for seniors",
+        p1f1: "QueueFlow ESP32 terminal with LCD & Buzzer",
+        p1f2: "Private Doctor Financial Account + Reception Account",
+        p1f3: "Unlimited QR bookings + Schedule & Voice Display",
         pBtn: "Open Dashboard",
         p2Name: "Polyclinics & Radiology Centers",
         saasSub2: "+ 350 EGP / month Cloud SaaS",
         p2f1: "Multi-room synchronization (Reception & Exam rooms)",
-        p2f2: "Peak-hour analytics & average consultation duration",
+        p2f2: "Detailed revenue reports per doctor and specialty",
         p2f3: "Priority technical support & instant replacement",
         p3Name: "Unit Economics",
         profitUnit: "EGP Net Profit / Unit",
@@ -791,18 +1042,36 @@
         p3f1: "Locally laser-engraved MDF/Acrylic enclosure",
         p3f2: "High gross margin & rapid scalability across Upper Egypt",
         p3f3: "2-minute Plug & Play installation",
-        dashTitle: "Clinic & Reception Command Center - QueueFlow",
-        simLabel: "Demo Simulation Mode",
+        simLabel: "Demo Mode",
         kServing: "NOW SERVING",
         noPatient: "Ready for next patient",
         kWaiting: "Waiting in Lobby",
         estZero: "Est. wait: 0 mins",
         kTotal: "Total Today's Bookings",
         hybridTag: "Hybrid (QR + Walk-in)",
-        kAvgTime: "Avg Consultation Time",
-        peakNote: "Peak Hours: 6:00 - 9:00 PM",
-        ctrlTitle: "Instant Queue Controls (Synced with ESP32 Buttons)",
-        ctrlSub: "Commands pressed here execute immediately on the clinic's LCD and Buzzer.",
+        kTotalRevenue: "Doctor's Total Balance (Revenue)",
+        finTitle: "Doctor's Total Financial Account & Billing Ledger",
+        finSub: "Revenue is automatically calculated as each patient enters the exam room, with cumulative balance tracking.",
+        btnCloseShift: "Close Today's Shift to Total Balance",
+        btnResetFin: "Reset Financial Ledger",
+        lblExamFee: "New Examination Fee (EGP)",
+        lblConsultFee: "Consultation / Follow-up Fee (EGP)",
+        lblExpenses: "Today's Expenses (EGP)",
+        lblNetProfit: "Today's Net Profit (After Expenses)",
+        cntExams: "Today's Examinations",
+        cntConsults: "Today's Consultations",
+        prevAccum: "Previous Cumulative Balance",
+        ledgerTitle: "Daily Patient Billing Log (Auto-updated on Next Patient)",
+        thTicket: "Ticket #",
+        thPatient: "Patient Name",
+        thType: "Visit Type",
+        thTime: "Entry Time",
+        thAmount: "Amount (EGP)",
+        emptyLedger: "No patients admitted yet. Click \"Next Patient\" to record revenue.",
+        ctrlTitle: "Instant Queue Controls (Synced with ESP32 LCD)",
+        ctrlSub: "Pressing \"Next Patient\" updates the ESP32 LCD and logs the fee into the Doctor's account automatically.",
+        nextAsExam: "Next Admission Type: New Exam",
+        nextAsConsult: "Next Admission Type: Consultation",
         btnNext: "▶ Next Patient (Next)",
         btnWalkin: "+ Manual Walk-in",
         btnRecall: "🔔 Recall Patient",
@@ -813,18 +1082,51 @@
         chartTitle: "Patient Flow Analytics by Hour",
         advTitle: "Advanced Cloud Broker Settings (HiveMQ MQTT)",
         reconnectBtn: "Reconnect Broker",
-        modalTitle: "Doctor & Reception Login",
-        modalSub: "Enter credentials to manage the queue and control the clinic hardware.",
+        modalTitle: "Platform Sign In",
+        modalSub: "Select role credentials to sign in:",
         loginErr: "Invalid username or password!",
         userLbl: "Username",
         passLbl: "Password",
         cancelBtn: "Cancel",
         submitLoginBtn: "Sign In",
-        footerCopy: "© 2026 QueueFlow Hybrid AIoT - Smart Clinic Queue Management"
+        footerCopy: "© 2026 QueueFlow Hybrid AIoT - Smart Clinic Queue, Schedule & Revenue Platform"
       }
     };
 
     function pad2(n) { return String(Math.max(0, n)).padStart(2, "0"); }
+
+    function renderPublicSchedule() {
+      const tbody = document.getElementById("publicScheduleBody");
+      if (!tbody) return;
+      const todayIdx = new Date().getDay();
+
+      tbody.innerHTML = CLINIC_SCHEDULE.map(row => {
+        const isToday = row.dayIdx === todayIdx;
+        const dayName = currentLang === "ar" ? row.dayAr : row.dayEn;
+        const todayTag = isToday ? (currentLang === "ar" ? " (اليوم)" : " (Today)") : "";
+        const hours = currentLang === "ar" ? row.hoursAr : row.hoursEn;
+        const period = currentLang === "ar" ? row.periodAr : row.periodEn;
+        const statusBadge = row.open
+          ? `<span class="status-open">${currentLang === "ar" ? "متاح للحجز" : "Available"}</span>`
+          : `<span class="status-closed">${currentLang === "ar" ? "مغلق" : "Closed"}</span>`;
+
+        return `
+          <tr class="${isToday ? "today-row" : ""}">
+            <td>${dayName}${todayTag}</td>
+            <td dir="ltr" style="text-align:inherit;">${hours}</td>
+            <td>${period}</td>
+            <td>${statusBadge}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const feeBanner = document.getElementById("publicFeeBanner");
+      if (feeBanner) {
+        feeBanner.textContent = currentLang === "ar"
+          ? `سعر الكشف: ${financeState.examFee} ج.م | الاستشارة: ${financeState.consultFee} ج.م`
+          : `Exam Fee: ${financeState.examFee} EGP | Consultation: ${financeState.consultFee} EGP`;
+      }
+    }
 
     function toggleLanguage() {
       currentLang = currentLang === "ar" ? "en" : "ar";
@@ -837,7 +1139,9 @@
       });
       document.getElementById("patientNameInput").placeholder =
         currentLang === "ar" ? "اكتب اسم المريض (اختياري)..." : "Enter patient name (optional)...";
+      renderPublicSchedule();
       renderQueueUI();
+      recalculateFinance();
       drawChart();
     }
 
@@ -852,15 +1156,32 @@
 
     function handleLogin(e) {
       e.preventDefault();
-      const u = document.getElementById("usernameInput").value.trim();
+      const u = document.getElementById("usernameInput").value.trim().toLowerCase();
       const p = document.getElementById("passwordInput").value.trim();
-      if (u === AUTH_USER && p === AUTH_PASS) {
+
+      if (ACCOUNTS[u] && ACCOUNTS[u].pass === p) {
+        currentRole = ACCOUNTS[u].role;
         closeLoginModal();
         document.getElementById("landingView").style.display = "none";
         document.getElementById("dashboardView").style.display = "block";
         document.getElementById("navLoginBtn").style.display = "none";
+        document.getElementById("navScheduleBtn").style.display = "none";
         document.getElementById("navLogoutBtn").style.display = "inline-flex";
+
+        const isDoctor = currentRole === "doctor";
+        document.getElementById("doctorFinanceSection").style.display = isDoctor ? "block" : "none";
+        document.getElementById("kpiDoctorTotalCard").style.display = isDoctor ? "block" : "none";
+        document.getElementById("dashHeaderTitle").textContent =
+          currentLang === "ar" ? ACCOUNTS[u].titleAr : ACCOUNTS[u].titleEn;
+        document.getElementById("activeRoleBadge").textContent = isDoctor
+          ? (currentLang === "ar" ? "حساب الدكتور (صلاحية كاملة + الحسابات)" : "Doctor Account (Full Access + Ledger)")
+          : (currentLang === "ar" ? "حساب السكرتارية (إدارة الطابور فقط)" : "Reception Account (Queue Only)");
+
+        document.getElementById("examFeeInput").value = financeState.examFee;
+        document.getElementById("consultFeeInput").value = financeState.consultFee;
+
         renderQueueUI();
+        recalculateFinance();
         drawChart();
       } else {
         document.getElementById("loginError").style.display = "block";
@@ -873,13 +1194,15 @@
         simInterval = null;
         document.getElementById("simToggle").checked = false;
       }
+      currentRole = null;
       document.getElementById("dashboardView").style.display = "none";
       document.getElementById("landingView").style.display = "block";
       document.getElementById("navLoginBtn").style.display = "inline-flex";
+      document.getElementById("navScheduleBtn").style.display = "inline-flex";
       document.getElementById("navLogoutBtn").style.display = "none";
+      renderPublicSchedule();
     }
 
-    // Connect immediately on load so Patient QR Booking works live too!
     function connectMQTT() {
       if (mqttClient) mqttClient.end();
       const clientId = "web-queueflow-" + Math.random().toString(16).substring(2, 6);
@@ -928,11 +1251,12 @@
             queueState.serving = Number(data.serving ?? queueState.serving);
             queueState.total   = Number(data.total ?? queueState.total);
             queueState.waiting = Math.max(0, queueState.total - queueState.serving);
-            renderQueueUI();
 
-            if (data.event === "NEXT" || data.event === "RECALL" || queueState.serving > prevServing) {
+            if (queueState.serving > prevServing) {
+              recordAdmittedPatient(queueState.serving);
               announceArabicVoice();
             }
+            renderQueueUI();
           } catch (err) {
             console.error("Telemetry parse error:", err);
           }
@@ -946,11 +1270,9 @@
     }
 
     function renderQueueUI() {
-      // Hero Patient View
       document.getElementById("heroServingNum").textContent = pad2(queueState.serving);
       document.getElementById("heroWaitingNum").textContent = pad2(queueState.waiting);
 
-      // Dashboard View
       document.getElementById("dashServing").textContent = pad2(queueState.serving);
       document.getElementById("dashWaiting").textContent = pad2(queueState.waiting);
       document.getElementById("dashTotal").textContent   = pad2(queueState.total);
@@ -959,10 +1281,14 @@
           ? `الوقت المتوقع: ${queueState.waiting * 8} دقيقة`
           : `Est. wait: ${queueState.waiting * 8} mins`;
 
+      const activePatient = queueState.patientsMap[queueState.serving];
+      document.getElementById("dashCurrentPatient").textContent = activePatient
+        ? `${activePatient.name} (${activePatient.type === "exam" ? (currentLang === "ar" ? "كشف" : "Exam") : (currentLang === "ar" ? "استشارة" : "Consult")})`
+        : i18n[currentLang].noPatient;
+
       document.getElementById("lastUpdateText").textContent =
         (currentLang === "ar" ? "آخر مزامنة: " : "Last synced: ") + new Date().toLocaleTimeString();
 
-      // Update patient's personal ticket status if booked
       if (queueState.lastBookedByMe !== null) {
         const ahead = Math.max(0, queueState.lastBookedByMe - queueState.serving);
         document.getElementById("myTicketNum").textContent = pad2(queueState.lastBookedByMe);
@@ -976,23 +1302,38 @@
     }
 
     function bookPatientTicket() {
+      const nameVal = document.getElementById("patientNameInput").value.trim();
+      const visitType = document.getElementById("patientVisitType").value;
+
       queueState.total += 1;
+      const ticketNo = queueState.total;
+      queueState.patientsMap[ticketNo] = {
+        name: nameVal || (currentLang === "ar" ? `مريض QR #${ticketNo}` : `QR Patient #${ticketNo}`),
+        type: visitType
+      };
+
       queueState.waiting = Math.max(0, queueState.total - queueState.serving);
-      queueState.lastBookedByMe = queueState.total;
+      queueState.lastBookedByMe = ticketNo;
       document.getElementById("patientTicketBox").style.display = "block";
+      document.getElementById("patientNameInput").value = "";
       renderQueueUI();
       sendQueueCommand("WALKIN");
     }
 
     function sendQueueCommand(cmd) {
-      // Optimistic local update for responsive UI even if testing offline
       if (cmd === "NEXT" && queueState.serving < queueState.total) {
         queueState.serving += 1;
+        recordAdmittedPatient(queueState.serving);
         announceArabicVoice();
       } else if (cmd === "WALKIN") {
-        // If triggered from dashboard button directly
         if (document.getElementById("dashboardView").style.display === "block") {
           queueState.total += 1;
+          const ticketNo = queueState.total;
+          const cat = document.getElementById("nextVisitCategory").value;
+          queueState.patientsMap[ticketNo] = {
+            name: currentLang === "ar" ? `حجز استقبال #${ticketNo}` : `Walk-in #${ticketNo}`,
+            type: cat
+          };
         }
       } else if (cmd === "RECALL") {
         announceArabicVoice();
@@ -1000,6 +1341,7 @@
         queueState.serving = 0;
         queueState.total = 0;
         queueState.lastBookedByMe = null;
+        queueState.patientsMap = {};
         document.getElementById("patientTicketBox").style.display = "none";
       }
       queueState.waiting = Math.max(0, queueState.total - queueState.serving);
@@ -1008,6 +1350,107 @@
       if (mqttClient && mqttClient.connected) {
         mqttClient.publish(TOPIC_CONTROL, JSON.stringify({ cmd: cmd }));
       }
+    }
+
+    function recordAdmittedPatient(ticketNo) {
+      if (financeState.todayRecords.some(r => r.ticket === ticketNo)) return;
+
+      const info = queueState.patientsMap[ticketNo] || {
+        name: currentLang === "ar" ? `مريض #${ticketNo}` : `Patient #${ticketNo}`,
+        type: document.getElementById("nextVisitCategory")?.value || "exam"
+      };
+
+      const amount = info.type === "consult" ? Number(financeState.consultFee) : Number(financeState.examFee);
+      financeState.todayRecords.unshift({
+        ticket: ticketNo,
+        name: info.name,
+        type: info.type,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        amount: amount
+      });
+
+      saveFinanceToStorage();
+      recalculateFinance();
+    }
+
+    function saveFeeSettings() {
+      financeState.examFee = Math.max(0, Number(document.getElementById("examFeeInput").value || 0));
+      financeState.consultFee = Math.max(0, Number(document.getElementById("consultFeeInput").value || 0));
+      saveFinanceToStorage();
+      recalculateFinance();
+      renderPublicSchedule();
+    }
+
+    function saveFinanceToStorage() {
+      localStorage.setItem("qf_doctor_finance", JSON.stringify(financeState));
+    }
+
+    function recalculateFinance() {
+      let todayGross = 0;
+      let examsCount = 0;
+      let consultsCount = 0;
+
+      financeState.todayRecords.forEach(r => {
+        todayGross += Number(r.amount);
+        if (r.type === "exam") examsCount++;
+        else consultsCount++;
+      });
+
+      const expenses = Math.max(0, Number(document.getElementById("expensesInput")?.value || 0));
+      const netToday = Math.max(0, todayGross - expenses);
+      const grandTotal = Number(financeState.accumulatedPrevious) + todayGross;
+
+      document.getElementById("docGrandTotal").textContent = grandTotal.toLocaleString();
+      document.getElementById("docTodaySub").textContent =
+        currentLang === "ar" ? `دخل اليوم: ${todayGross.toLocaleString()} ج.م` : `Today's Gross: ${todayGross.toLocaleString()} EGP`;
+      document.getElementById("docNetToday").textContent = netToday.toLocaleString();
+      document.getElementById("countExams").textContent = examsCount;
+      document.getElementById("countConsults").textContent = consultsCount;
+      document.getElementById("accumulatedBalance").textContent = Number(financeState.accumulatedPrevious).toLocaleString();
+
+      renderBillingTable();
+    }
+
+    function renderBillingTable() {
+      const tbody = document.getElementById("billingTableBody");
+      if (!financeState.todayRecords.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">${i18n[currentLang].emptyLedger}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = financeState.todayRecords.map(r => {
+        const isExam = r.type === "exam";
+        const badgeText = isExam
+          ? (currentLang === "ar" ? "كشف جديد" : "New Exam")
+          : (currentLang === "ar" ? "استشارة" : "Consultation");
+        return `
+          <tr>
+            <td><strong>#${pad2(r.ticket)}</strong></td>
+            <td>${r.name}</td>
+            <td><span class="pill-type ${isExam ? "pill-exam" : "pill-consult"}">${badgeText}</span></td>
+            <td>${r.time}</td>
+            <td><strong>${r.amount} ج.م</strong></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function closeTodayShift() {
+      const todayGross = financeState.todayRecords.reduce((sum, r) => sum + Number(r.amount), 0);
+      if (todayGross === 0) return;
+      financeState.accumulatedPrevious = Number(financeState.accumulatedPrevious) + todayGross;
+      financeState.todayRecords = [];
+      document.getElementById("expensesInput").value = 0;
+      saveFinanceToStorage();
+      recalculateFinance();
+    }
+
+    function resetAllFinance() {
+      financeState.accumulatedPrevious = 0;
+      financeState.todayRecords = [];
+      document.getElementById("expensesInput").value = 0;
+      saveFinanceToStorage();
+      recalculateFinance();
     }
 
     function announceArabicVoice() {
@@ -1030,14 +1473,16 @@
       if (active) {
         espBadge.className = "badge online";
         espText.textContent = "ESP32: Demo Mode";
-        queueState.total = 5;
-        queueState.serving = 2;
+        queueState.total = 4;
+        queueState.serving = 1;
         queueState.waiting = 3;
+        recordAdmittedPatient(1);
         renderQueueUI();
         simInterval = setInterval(() => {
           queueState.total += 1;
-          if (queueState.serving < queueState.total - 1 && Math.random() > 0.45) {
+          if (queueState.serving < queueState.total - 1 && Math.random() > 0.4) {
             queueState.serving += 1;
+            recordAdmittedPatient(queueState.serving);
           }
           queueState.waiting = Math.max(0, queueState.total - queueState.serving);
           renderQueueUI();
@@ -1081,7 +1526,7 @@
       });
     }
 
-    // Boot MQTT connection automatically
+    renderPublicSchedule();
     connectMQTT();
   </script>
 </body>
