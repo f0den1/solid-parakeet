@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueueFlow Hybrid AIoT | نظام تنظيم الطوابير الذكي للعيادات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --secondary: #0284c7;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(15, 118, 110, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    html[dir="ltr"] body { font-family: 'Inter', 'Cairo', sans-serif; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 74px;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 1.25rem;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.94rem;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.28);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 118, 110, 0.35); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(0.95); transform: translateY(-1px); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--border); }
+    .btn-outline:hover { background: #f0fdfa; border-color: var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 7px 13px; font-size: 0.85rem; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 52px;
+      background: radial-gradient(circle at top right, #ccfbf1 0%, #f8fafc 58%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 34px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+    .hero p { font-size: 1.06rem; color: var(--muted); margin-bottom: 24px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* Live Patient Booking Widget on Hero */
+    .patient-box {
+      background: var(--surface);
+      border: 2px solid #99f6e4;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .lcd-mock {
+      background: #064e3b;
+      color: #6ee7b7;
+      font-family: monospace;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 3px solid #334155;
+      margin: 14px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .lcd-mock strong { font-size: 1.8rem; color: #ffffff; }
+    .ticket-result {
+      margin-top: 14px;
+      padding: 14px;
+      background: #f0fdfa;
+      border: 1.5px dashed var(--primary);
+      border-radius: 12px;
+      display: none;
+    }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .section-head { text-align: center; max-width: 700px; margin: 0 auto 38px; }
+    .section-head h2 { font-size: 1.95rem; font-weight: 900; color: #0f172a; margin-bottom: 8px; }
+    .section-head p { color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 { font-size: 1.2rem; margin-bottom: 10px; color: var(--primary-dark); }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+    .card-problem { border-top: 4px solid var(--danger); }
+    .card-solution { border-top: 4px solid var(--primary); }
+
+    /* Pricing */
+    .price-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .price-card.featured { border: 2px solid var(--primary); }
+    .price-tag { font-size: 1.85rem; font-weight: 900; color: var(--primary); margin: 10px 0; }
+    .price-tag small { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .feature-list { list-style: none; margin: 14px 0 22px; display: grid; gap: 9px; font-size: 0.93rem; }
+    .feature-list li::before { content: "✓ "; color: var(--primary); font-weight: 900; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 430px;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; }
+    .form-group input {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.98rem;
+    }
+    .form-group input:focus { outline: none; border-color: var(--primary); }
+    .error-msg { color: var(--danger); font-size: 0.88rem; font-weight: 700; margin-bottom: 12px; display: none; }
+
+    /* Dashboard */
+    #dashboardView { display: none; padding: 28px 0 64px; }
+    .dash-topbar {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+    .status-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
+    .badge.online { background: #dcfce7; color: #166534; }
+    .badge.online .dot { background: #16a34a; box-shadow: 0 0 8px #16a34a; }
+    .badge.offline { background: #fee2e2; color: #991b1b; }
+    .badge.offline .dot { background: #dc2626; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card.highlight {
+      background: linear-gradient(135deg, #0f766e, #115e59);
+      color: #fff;
+    }
+    .kpi-card.highlight .kpi-title, .kpi-card.highlight .kpi-sub { color: #ccfbf1; }
+    .kpi-title { font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 2.4rem; font-weight: 900; margin: 6px 0; }
+    .kpi-sub { font-size: 0.82rem; color: var(--primary); font-weight: 700; }
+
+    .dash-main {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+    }
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .action-btn {
+      padding: 16px 12px;
+      border-radius: 14px;
+      border: none;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.15s ease;
+    }
+    .action-btn:active { transform: scale(0.97); }
+    .btn-next { background: #16a34a; }
+    .btn-walkin { background: #0284c7; }
+    .btn-recall { background: #d97706; }
+    .btn-reset { background: #dc2626; }
+
+    /* Lobby TV Banner */
+    .tv-banner {
+      margin-top: 22px;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    canvas { width: 100%; height: 210px; display: block; }
+
+    details.advanced-drawer {
+      margin-top: 22px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    details.advanced-drawer summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 30px 0;
+      text-align: center;
+      font-size: 0.92rem;
+    }
+    .bootcamp-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 14px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: #5eead4;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid, .dash-main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <span>QueueFlow <small style="font-size:0.75rem; color:var(--primary);">AIoT</small></span>
+      </a>
+      <div class="nav-actions">
+        <button class="btn btn-outline btn-sm" id="langToggle" onclick="toggleLanguage()">EN</button>
+        <button class="btn btn-primary btn-sm" id="navLoginBtn" onclick="openLoginModal()" data-i18n="navLogin">دخول الطبيب والسكرتارية</button>
+        <button class="btn btn-danger btn-sm" id="navLogoutBtn" style="display:none;" onclick="logout()" data-i18n="navLogout">تسجيل خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Landing + Patient QR Instant Flow -->
+  <main id="landingView">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="pill" data-i18n="heroPill">نظام هجين لتنظيم الطوابير بالعيادات ومراكز الخدمات</span>
+          <h1 data-i18n="heroTitle">وداعاً لتكدس غرف الانتظار.. طابور عيادتك الآن ذكي بدون تطبيقات أو ورق</h1>
+          <p data-i18n="heroDesc">يجمع QueueFlow بين وحدة هاردوير منخفضة التكلفة (ESP32) ومنصة سحابية فورية؛ يمسح المريض كود QR لمتابعة دوره من هاتفه، بينما تمنح السكرتارية تذاكر فورية لكبار السن بضغطة زر.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" onclick="openLoginModal()" data-i18n="heroPrimaryBtn">لوحة تحكم العيادة والطبيب</button>
+            <a href="#business-model" class="btn btn-outline" style="text-decoration:none;" data-i18n="heroSecondaryBtn">نموذج العمل والباقات</a>
+          </div>
+        </div>
+
+        <!-- Instant Patient QR Self-Booking Card -->
+        <div class="patient-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="color:var(--primary-dark); font-size:1.1rem;" data-i18n="qrBoxTitle">بوابة حجز المريض الفورية (QR Flow)</strong>
+            <span class="badge online" id="heroLiveBadge"><span class="dot"></span> <span data-i18n="liveSync">متصل لحظياً</span></span>
+          </div>
+
+          <div class="lcd-mock">
+            <div>
+              <div style="font-size:0.78rem; color:#a7f3d0;">NOW SERVING</div>
+              <strong id="heroServingNum">00</strong>
+            </div>
+            <div style="text-align:end;">
+              <div style="font-size:0.78rem; color:#a7f3d0;" data-i18n="waitingLbl">المنتظرون حالياً</div>
+              <strong id="heroWaitingNum">00</strong>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <input type="text" id="patientNameInput" placeholder="اكتب اسم المريض (اختياري)..." data-i18n-placeholder="patientPlaceholder" />
+          </div>
+          <button class="btn btn-accent" style="width:100%;" onclick="bookPatientTicket()" data-i18n="bookBtn">احجز رقمك في الطابور الآن</button>
+
+          <div class="ticket-result" id="patientTicketBox">
+            <div style="font-weight:800; color:var(--primary-dark);" data-i18n="yourTicketLbl">تم إصدار تذكرتك الإلكترونية بنجاح!</div>
+            <div style="font-size:1.6rem; font-weight:900; color:#0f172a; margin:4px 0;">
+              <span data-i18n="ticketNumPrefix">رقمك:</span> #<span id="myTicketNum">--</span>
+            </div>
+            <div style="font-size:0.88rem; color:var(--muted);" id="myWaitEstimate">--</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem & Hybrid Solution -->
+    <section id="problem-solution">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="psTitle">لماذا QueueFlow Hybrid AIoT؟</h2>
+          <p data-i18n="psSub">صُمم ليناسب واقع العيادات ومراكز التحاليل في مصر، ويخدم جميع الأعمار في طابور واحد متزامن.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card card-problem">
+            <h3 data-i18n="probTitle">المشكلة المجتمعية والاقتصادية</h3>
+            <p data-i18n="probDesc">انتظار المرضى لساعات في صالات مزدحمة يرفع خطر العدوى ويسبب مشاحنات مع السكرتارية، بينما تتجاوز تكلفة أنظمة الطوابير التقليدية 15,000 جنيه وتحتاج صيانة وورقاً حرارياً باستمرار.</p>
+          </div>
+          <div class="card card-solution">
+            <h3 data-i18n="solTitle">الحل الهجين (Hybrid Flow)</h3>
+            <p data-i18n="solDesc">مساران في طابور واحد: مسار QR للهواتف الذكية مع تنبيه اهتزاز قبل الدور، ومسار Walk-in بضغطة زر لكبار السن وأصحاب الهواتف التقليدية مع شاشة انتظار ناطقة بالعربية.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hardware & Features -->
+    <section style="background:#ffffff;">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="featTitle">مكونات المنظومة الذكية</h2>
+          <p data-i18n="featSub">تكامل بين الهاردوير المُصنّع رقمياً في كريتيفا بني سويف والمنصة السحابية.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3 data-i18n="f1Title">وحدة ESP32 + شاشة LCD 16x2</h3>
+            <p data-i18n="f1Desc">تعرض الرقم الحالي وإجمالي الحجوزات وعدد المنتظرين مع 4 أزرار تحكم فيزيائية وصفارة تنبيه (Buzzer) وعمل مستمر حتى عند انقطاع الإنترنت.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="f2Title">صفر تطبيقات وصفر أوراق</h3>
+            <p data-i18n="f2Desc">يمسح المريض كود QR المحفور بالليزر على الجهاز فتفتح صفحة الحجز فوراً دون تحميل أي تطبيق أو استهلاك ورق حراري.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="f3Title">شاشة صالة الانتظار الناطقة</h3>
+            <p data-i18n="f3Desc">إمكانية تشغيل أي شاشة أو تلفاز بالعيادة ليعرض الرقم الحالي وينطق نداء المريض صوتياً باللغة العربية بوضوح.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Business Model & Pricing -->
+    <section id="business-model">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="priceTitle">نموذج العمل التجاري والباقات (Hardware + SaaS)</h2>
+          <p data-i18n="priceSub">أقل بنسبة 90% من الأنظمة التقليدية في السوق المصري مع عائد شهري مستدام.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card price-card featured">
+            <div>
+              <h3 data-i18n="p1Name">باقة العيادات ومعامل التحاليل</h3>
+              <div class="price-tag">1,200 <small data-i18n="onceCurrency">ج.م للجهاز (مرة واحدة)</small></div>
+              <div style="font-weight:800; color:var(--secondary); margin-bottom:10px;" data-i18n="saasSub">+ 150 ج.م / شهرياً اشتراك المنصة</div>
+              <ul class="feature-list">
+                <li data-i18n="p1f1">جهاز QueueFlow ESP32 مع شاشة LCD و4 أزرار</li>
+                <li data-i18n="p1f2">لوحة تحكم الطبيب والسكرتارية + شاشة ناطقة</li>
+                <li data-i18n="p1f3">حجز QR لا محدود + إشعارات SMS لكبار السن</li>
+              </ul>
+            </div>
+            <button class="btn btn-primary" onclick="openLoginModal()" data-i18n="pBtn">فتح لوحة التحكم</button>
+          </div>
+
+          <div class="card price-card">
+            <div>
+              <h3 data-i18n="p2Name">باقة المراكز الطبية والأشعة</h3>
+              <div class="price-tag">3,200 <small data-i18n="onceCurrency">ج.م (3 أجهزة مترابطة)</small></div>
+              <div style="font-weight:800; color:var(--secondary); margin-bottom:10px;" data-i18n="saasSub2">+ 350 ج.م / شهرياً اشتراك المنصة</div>
+              <ul class="feature-list">
+                <li data-i18n="p2f1">ربط الاستقبال مع غرف الكشف والأشعة</li>
+                <li data-i18n="p2f2">تحليلات أوقات الذروة ومتوسط وقت الكشف</li>
+                <li data-i18n="p2f3">دعم فني واستبدال فوري للأجهزة</li>
+              </ul>
+            </div>
+            <button class="btn btn-outline" onclick="openLoginModal()" data-i18n="pBtn">فتح لوحة التحكم</button>
+          </div>
+
+          <div class="card price-card">
+            <div>
+              <h3 data-i18n="p3Name">اقتصاديات الوحدة (Unit Economics)</h3>
+              <div class="price-tag">~700 <small data-i18n="profitUnit">ج.م صافي ربح / جهاز</small></div>
+              <div style="font-weight:800; color:var(--primary); margin-bottom:10px;" data-i18n="cogsNote">تكلفة التصنيع (COGS): 430 - 550 ج.م</div>
+              <ul class="feature-list">
+                <li data-i18n="p3f1">صندوق MDF/أكريليك محفور بالليزر محلياً</li>
+                <li data-i18n="p3f2">هامش ربح مرتفع وقابلية توسع سريعة بالصعيد</li>
+                <li data-i18n="p3f3">تركيب ذاتي Plug & Play في دقيقتين</li>
+              </ul>
+            </div>
+            <button class="btn btn-outline" onclick="openLoginModal()" data-i18n="pBtn">تجربة النظام الحي</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Authenticated Clinic Dashboard -->
+  <section id="dashboardView">
+    <div class="container">
+      <div class="dash-topbar">
+        <div>
+          <h2 style="font-size:1.35rem; color:var(--primary-dark);" data-i18n="dashTitle">لوحة تحكم العيادة والسكرتارية - QueueFlow</h2>
+          <small style="color:var(--muted);" id="lastUpdateText">--</small>
+        </div>
+        <div class="status-badges">
+          <span class="badge" id="mqttBadge"><span class="dot"></span> <span id="mqttStatusText">HiveMQ: جاري الاتصال...</span></span>
+          <span class="badge offline" id="espBadge"><span class="dot"></span> <span id="espStatusText">ESP32: غير متصل</span></span>
+          <label class="badge" style="cursor:pointer; background:#ccfbf1; color:#0f766e;">
+            <input type="checkbox" id="simToggle" onchange="toggleSimulation()" />
+            <span data-i18n="simLabel">وضع المحاكاة للعرض</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Queue KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card highlight">
+          <div class="kpi-title" data-i18n="kServing">الرقم الحالي بالكشف (NOW SERVING)</div>
+          <div class="kpi-val" id="dashServing">00</div>
+          <div class="kpi-sub" id="dashCurrentPatient" data-i18n="noPatient">لا يوجد مريض حالياً</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title" data-i18n="kWaiting">عدد المنتظرين بالصالة</div>
+          <div class="kpi-val" id="dashWaiting">00</div>
+          <div class="kpi-sub" id="dashEstWait" data-i18n="estZero">الوقت المتوقع: 0 دقيقة</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title" data-i18n="kTotal">إجمالي حجوزات اليوم</div>
+          <div class="kpi-val" id="dashTotal">00</div>
+          <div class="kpi-sub" data-i18n="hybridTag">هجين (QR + Walk-in)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title" data-i18n="kAvgTime">متوسط زمن الكشف</div>
+          <div class="kpi-val">8 <small style="font-size:1rem;">دقائق</small></div>
+          <div class="kpi-sub" data-i18n="peakNote">ساعة الذروة: 6:00 - 9:00 م</div>
+        </div>
+      </div>
+
+      <!-- Controls & Analytics -->
+      <div class="dash-main">
+        <div class="card">
+          <h3 data-i18n="ctrlTitle">أزرار التحكم الفورية (متزامنة مع أزرار الـ ESP32)</h3>
+          <p style="font-size:0.88rem; color:var(--muted);" data-i18n="ctrlSub">أي أمر تضغطه هنا ينفذ فوراً على شاشة الـ LCD وصفارة الإنذار بالعيادة.</p>
+          <div class="action-grid">
+            <button class="action-btn btn-next" onclick="sendQueueCommand('NEXT')" data-i18n="btnNext">▶ المريض التالي (Next)</button>
+            <button class="action-btn btn-walkin" onclick="sendQueueCommand('WALKIN')" data-i18n="btnWalkin">+ حجز يدوي (Walk-in)</button>
+            <button class="action-btn btn-recall" onclick="sendQueueCommand('RECALL')" data-i18n="btnRecall">🔔 إعادة نداء (Recall)</button>
+            <button class="action-btn btn-reset" onclick="sendQueueCommand('RESET')" data-i18n="btnReset">↺ تصفير الطابور (Reset)</button>
+          </div>
+
+          <div class="tv-banner">
+            <div>
+              <strong style="font-size:1.05rem; color:#5eead4;" data-i18n="tvTitle">شاشة صالة الانتظار الناطقة (TV Display Mode)</strong>
+              <div style="font-size:0.85rem; color:#cbd5e1;" data-i18n="tvSub">ينطق رقم المريض باللغة العربية تلقائياً عند الضغط على "التالي" أو "إعادة نداء".</div>
+            </div>
+            <button class="btn btn-accent btn-sm" onclick="announceArabicVoice()" data-i18n="btnSpeak">🔊 نطق الرقم الحالي الآن</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:12px;" data-i18n="chartTitle">تحليل تدفق المرضى خلال ساعات العمل</h3>
+          <canvas id="queueChart" width="550" height="210"></canvas>
+        </div>
+      </div>
+
+      <details class="advanced-drawer">
+        <summary data-i18n="advTitle">إعدادات الاتصال السحابي المتقدمة (HiveMQ MQTT)</summary>
+        <div style="margin-top:14px; display:grid; gap:10px; max-width:540px;">
+          <label style="font-size:0.88rem; font-weight:700;">WebSocket Broker URL (WSS):</label>
+          <input type="text" id="brokerInput" value="wss://broker.hivemq.com:8884/mqtt" style="padding:9px; border:1px solid #cbd5e1; border-radius:8px;" />
+          <div style="font-size:0.82rem; color:var(--muted);">
+            Topic Namespace: <code>aimaker/queueflow-aiot-4m8x/...</code>
+          </div>
+          <button class="btn btn-outline btn-sm" style="width:fit-content;" onclick="reconnectCustomBroker()" data-i18n="reconnectBtn">إعادة الاتصال بالخادم</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Login Modal -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal">
+      <h3 style="margin-bottom:6px; color:var(--primary-dark);" data-i18n="modalTitle">دخول لوحة تحكم الطبيب والسكرتارية</h3>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:16px;" data-i18n="modalSub">أدخل بيانات الاعتماد لإدارة الطابور والتحكم في جهاز العيادة.</p>
+      <div class="error-msg" id="loginError" data-i18n="loginErr">اسم المستخدم أو كلمة المرور غير صحيحة!</div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="usernameInput" data-i18n="userLbl">اسم المستخدم (Username)</label>
+          <input type="text" id="usernameInput" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="passwordInput" data-i18n="passLbl">كلمة المرور (Password)</label>
+          <input type="password" id="passwordInput" required autocomplete="current-password" />
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeLoginModal()" data-i18n="cancelBtn">إلغاء</button>
+          <button type="submit" class="btn btn-primary" data-i18n="submitLoginBtn">دخول المنصة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div data-i18n="footerCopy">© 2026 QueueFlow Hybrid AIoT - نظام تنظيم الطوابير الذكي للعيادات</div>
+      <div class="bootcamp-badge">Developed in AI MAKER Bootcamp - CREATIVA x ROBOTECH</div>
+    </div>
+  </footer>
+
+  <script>
+    // Startup Credentials & Isolated MQTT Namespace
+    const AUTH_USER = "foden";
+    const AUTH_PASS = "foden1254";
+    const TOPIC_PREFIX = "aimaker/queueflow-aiot-4m8x";
+    const TOPIC_TELEMETRY = `${TOPIC_PREFIX}/telemetry`;
+    const TOPIC_CONTROL   = `${TOPIC_PREFIX}/control`;
+    const TOPIC_STATUS    = `${TOPIC_PREFIX}/status`;
+
+    let currentLang = "ar";
+    let mqttClient = null;
+    let brokerUrl = "wss://broker.hivemq.com:8884/mqtt";
+    let simInterval = null;
+
+    // Queue State
+    let queueState = {
+      serving: 0,
+      total: 0,
+      waiting: 0,
+      lastBookedByMe: null
+    };
+    let trafficSeries = [3, 6, 9, 14, 18, 15, 11, 8];
+
+    const i18n = {
+      ar: {
+        navLogin: "دخول الطبيب والسكرتارية",
+        navLogout: "تسجيل خروج",
+        heroPill: "نظام هجين لتنظيم الطوابير بالعيادات ومراكز الخدمات",
+        heroTitle: "وداعاً لتكدس غرف الانتظار.. طابور عيادتك الآن ذكي بدون تطبيقات أو ورق",
+        heroDesc: "يجمع QueueFlow بين وحدة هاردوير منخفضة التكلفة (ESP32) ومنصة سحابية فورية؛ يمسح المريض كود QR لمتابعة دوره من هاتفه، بينما تمنح السكرتارية تذاكر فورية لكبار السن بضغطة زر.",
+        heroPrimaryBtn: "لوحة تحكم العيادة والطبيب",
+        heroSecondaryBtn: "نموذج العمل والباقات",
+        qrBoxTitle: "بوابة حجز المريض الفورية (QR Flow)",
+        liveSync: "متصل لحظياً",
+        waitingLbl: "المنتظرون حالياً",
+        bookBtn: "احجز رقمك في الطابور الآن",
+        yourTicketLbl: "تم إصدار تذكرتك الإلكترونية بنجاح!",
+        ticketNumPrefix: "رقمك:",
+        psTitle: "لماذا QueueFlow Hybrid AIoT؟",
+        psSub: "صُمم ليناسب واقع العيادات ومراكز التحاليل في مصر، ويخدم جميع الأعمار في طابور واحد متزامن.",
+        probTitle: "المشكلة المجتمعية والاقتصادية",
+        probDesc: "انتظار المرضى لساعات في صالات مزدحمة يرفع خطر العدوى ويسبب مشاحنات مع السكرتارية، بينما تتجاوز تكلفة أنظمة الطوابير التقليدية 15,000 جنيه وتحتاج صيانة وورقاً حرارياً باستمرار.",
+        solTitle: "الحل الهجين (Hybrid Flow)",
+        solDesc: "مساران في طابور واحد: مسار QR للهواتف الذكية مع تنبيه اهتزاز قبل الدور، ومسار Walk-in بضغطة زر لكبار السن وأصحاب الهواتف التقليدية مع شاشة انتظار ناطقة بالعربية.",
+        featTitle: "مكونات المنظومة الذكية",
+        featSub: "تكامل بين الهاردوير المُصنّع رقمياً في كريتيفا بني سويف والمنصة السحابية.",
+        f1Title: "وحدة ESP32 + شاشة LCD 16x2",
+        f1Desc: "تعرض الرقم الحالي وإجمالي الحجوزات وعدد المنتظرين مع 4 أزرار تحكم فيزيائية وصفارة تنبيه (Buzzer) وعمل مستمر حتى عند انقطاع الإنترنت.",
+        f2Title: "صفر تطبيقات وصفر أوراق",
+        f2Desc: "يمسح المريض كود QR المحفور بالليزر على الجهاز فتفتح صفحة الحجز فوراً دون تحميل أي تطبيق أو استهلاك ورق حراري.",
+        f3Title: "شاشة صالة الانتظار الناطقة",
+        f3Desc: "إمكانية تشغيل أي شاشة أو تلفاز بالعيادة ليعرض الرقم الحالي وينطق نداء المريض صوتياً باللغة العربية بوضوح.",
+        priceTitle: "نموذج العمل التجاري والباقات (Hardware + SaaS)",
+        priceSub: "أقل بنسبة 90% من الأنظمة التقليدية في السوق المصري مع عائد شهري مستدام.",
+        p1Name: "باقة العيادات ومعامل التحاليل",
+        onceCurrency: "ج.م للجهاز (مرة واحدة)",
+        saasSub: "+ 150 ج.م / شهرياً اشتراك المنصة",
+        p1f1: "جهاز QueueFlow ESP32 مع شاشة LCD و4 أزرار",
+        p1f2: "لوحة تحكم الطبيب والسكرتارية + شاشة ناطقة",
+        p1f3: "حجز QR لا محدود + إشعارات SMS لكبار السن",
+        pBtn: "فتح لوحة التحكم",
+        p2Name: "باقة المراكز الطبية والأشعة",
+        saasSub2: "+ 350 ج.م / شهرياً اشتراك المنصة",
+        p2f1: "ربط الاستقبال مع غرف الكشف والأشعة",
+        p2f2: "تحليلات أوقات الذروة ومتوسط وقت الكشف",
+        p2f3: "دعم فني واستبدال فوري للأجهزة",
+        p3Name: "اقتصاديات الوحدة (Unit Economics)",
+        profitUnit: "ج.م صافي ربح / جهاز",
+        cogsNote: "تكلفة التصنيع (COGS): 430 - 550 ج.م",
+        p3f1: "صندوق MDF/أكريليك محفور بالليزر محلياً",
+        p3f2: "هامش ربح مرتفع وقابلية توسع سريعة بالصعيد",
+        p3f3: "تركيب ذاتي Plug & Play في دقيقتين",
+        dashTitle: "لوحة تحكم العيادة والسكرتارية - QueueFlow",
+        simLabel: "وضع المحاكاة للعرض",
+        kServing: "الرقم الحالي بالكشف (NOW SERVING)",
+        noPatient: "جاهز لاستقبال المرضى",
+        kWaiting: "عدد المنتظرين بالصالة",
+        estZero: "الوقت المتوقع: 0 دقيقة",
+        kTotal: "إجمالي حجوزات اليوم",
+        hybridTag: "هجين (QR + Walk-in)",
+        kAvgTime: "متوسط زمن الكشف",
+        peakNote: "ساعة الذروة: 6:00 - 9:00 م",
+        ctrlTitle: "أزرار التحكم الفورية (متزامنة مع أزرار الـ ESP32)",
+        ctrlSub: "أي أمر تضغطه هنا ينفذ فوراً على شاشة الـ LCD وصفارة الإنذار بالعيادة.",
+        btnNext: "▶ المريض التالي (Next)",
+        btnWalkin: "+ حجز يدوي (Walk-in)",
+        btnRecall: "🔔 إعادة نداء (Recall)",
+        btnReset: "↺ تصفير الطابور (Reset)",
+        tvTitle: "شاشة صالة الانتظار الناطقة (TV Display Mode)",
+        tvSub: "ينطق رقم المريض باللغة العربية تلقائياً عند الضغط على \"التالي\" أو \"إعادة نداء\".",
+        btnSpeak: "🔊 نطق الرقم الحالي الآن",
+        chartTitle: "تحليل تدفق المرضى خلال ساعات العمل",
+        advTitle: "إعدادات الاتصال السحابي المتقدمة (HiveMQ MQTT)",
+        reconnectBtn: "إعادة الاتصال بالخادم",
+        modalTitle: "دخول لوحة تحكم الطبيب والسكرتارية",
+        modalSub: "أدخل بيانات الاعتماد لإدارة الطابور والتحكم في جهاز العيادة.",
+        loginErr: "اسم المستخدم أو كلمة المرور غير صحيحة!",
+        userLbl: "اسم المستخدم (Username)",
+        passLbl: "كلمة المرور (Password)",
+        cancelBtn: "إلغاء",
+        submitLoginBtn: "دخول المنصة",
+        footerCopy: "© 2026 QueueFlow Hybrid AIoT - نظام تنظيم الطوابير الذكي للعيادات"
+      },
+      en: {
+        navLogin: "Clinic Staff Login",
+        navLogout: "Logout",
+        heroPill: "Hybrid AIoT Queue Management for Clinics & Service Centers",
+        heroTitle: "End Waiting Room Crowds.. Smart Queueing With Zero Apps & Zero Paper",
+        heroDesc: "QueueFlow combines a low-cost ESP32 hardware terminal with an instant cloud web platform; patients scan a QR code to track their turn while reception books walk-ins with one click.",
+        heroPrimaryBtn: "Open Clinic Dashboard",
+        heroSecondaryBtn: "Business Model & Tiers",
+        qrBoxTitle: "Instant Patient QR Booking",
+        liveSync: "Live Sync",
+        waitingLbl: "Currently Waiting",
+        bookBtn: "Book Your Queue Number Now",
+        yourTicketLbl: "Your Digital Ticket is Ready!",
+        ticketNumPrefix: "Your Number:",
+        psTitle: "Why QueueFlow Hybrid AIoT?",
+        psSub: "Engineered for Egyptian clinics and diagnostic labs, serving all generations in one synchronized queue.",
+        probTitle: "The Socio-Economic Problem",
+        probDesc: "Hours of waiting in crowded rooms increase infection risks and receptionist friction, while traditional queue systems cost over 15,000 EGP plus ongoing thermal paper and maintenance.",
+        solTitle: "The Hybrid Solution",
+        solDesc: "Two flows in one queue: QR Web Flow for smartphone users with vibration alerts, and one-tap Walk-in flow for seniors with an Arabic voice-announcing lobby display.",
+        featTitle: "Smart Ecosystem Components",
+        featSub: "Hardware fabricated at Creativa Beni Suef paired with an instant cloud platform.",
+        f1Title: "ESP32 Unit + 16x2 LCD Display",
+        f1Desc: "Displays current serving number, total tickets, and waiting count with 4 physical buttons, active buzzer, and offline resilience.",
+        f2Title: "Zero Apps & Zero Thermal Paper",
+        f2Desc: "Patients scan the laser-engraved QR code on the unit to open their live ticket immediately without installing any app.",
+        f3Title: "Arabic Voice Lobby Display",
+        f3Desc: "Turn any clinic screen into a live queue board that announces patient numbers in clear Arabic speech.",
+        priceTitle: "Business Model & Pricing (Hardware + SaaS)",
+        priceSub: "90% more affordable than legacy queue systems with recurring SaaS revenue.",
+        p1Name: "Clinics & Labs Tier",
+        onceCurrency: "EGP Hardware (One-time)",
+        saasSub: "+ 150 EGP / month Cloud SaaS",
+        p1f1: "QueueFlow ESP32 terminal with LCD & 4 buttons",
+        p1f2: "Doctor/Reception dashboard + Voice Lobby Display",
+        p1f3: "Unlimited QR bookings + SMS alerts for seniors",
+        pBtn: "Open Dashboard",
+        p2Name: "Polyclinics & Radiology Centers",
+        saasSub2: "+ 350 EGP / month Cloud SaaS",
+        p2f1: "Multi-room synchronization (Reception & Exam rooms)",
+        p2f2: "Peak-hour analytics & average consultation duration",
+        p2f3: "Priority technical support & instant replacement",
+        p3Name: "Unit Economics",
+        profitUnit: "EGP Net Profit / Unit",
+        cogsNote: "Manufacturing Cost (COGS): 430 - 550 EGP",
+        p3f1: "Locally laser-engraved MDF/Acrylic enclosure",
+        p3f2: "High gross margin & rapid scalability across Upper Egypt",
+        p3f3: "2-minute Plug & Play installation",
+        dashTitle: "Clinic & Reception Command Center - QueueFlow",
+        simLabel: "Demo Simulation Mode",
+        kServing: "NOW SERVING",
+        noPatient: "Ready for next patient",
+        kWaiting: "Waiting in Lobby",
+        estZero: "Est. wait: 0 mins",
+        kTotal: "Total Today's Bookings",
+        hybridTag: "Hybrid (QR + Walk-in)",
+        kAvgTime: "Avg Consultation Time",
+        peakNote: "Peak Hours: 6:00 - 9:00 PM",
+        ctrlTitle: "Instant Queue Controls (Synced with ESP32 Buttons)",
+        ctrlSub: "Commands pressed here execute immediately on the clinic's LCD and Buzzer.",
+        btnNext: "▶ Next Patient (Next)",
+        btnWalkin: "+ Manual Walk-in",
+        btnRecall: "🔔 Recall Patient",
+        btnReset: "↺ Reset Queue",
+        tvTitle: "Arabic Voice Lobby Display (TV Mode)",
+        tvSub: "Automatically announces patient numbers in Arabic when pressing Next or Recall.",
+        btnSpeak: "🔊 Announce Current Number",
+        chartTitle: "Patient Flow Analytics by Hour",
+        advTitle: "Advanced Cloud Broker Settings (HiveMQ MQTT)",
+        reconnectBtn: "Reconnect Broker",
+        modalTitle: "Doctor & Reception Login",
+        modalSub: "Enter credentials to manage the queue and control the clinic hardware.",
+        loginErr: "Invalid username or password!",
+        userLbl: "Username",
+        passLbl: "Password",
+        cancelBtn: "Cancel",
+        submitLoginBtn: "Sign In",
+        footerCopy: "© 2026 QueueFlow Hybrid AIoT - Smart Clinic Queue Management"
+      }
+    };
+
+    function pad2(n) { return String(Math.max(0, n)).padStart(2, "0"); }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langToggle").textContent = currentLang === "ar" ? "EN" : "عربي";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+      document.getElementById("patientNameInput").placeholder =
+        currentLang === "ar" ? "اكتب اسم المريض (اختياري)..." : "Enter patient name (optional)...";
+      renderQueueUI();
+      drawChart();
+    }
+
+    function openLoginModal() {
+      document.getElementById("loginError").style.display = "none";
+      document.getElementById("loginModal").classList.add("active");
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal").classList.remove("active");
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("usernameInput").value.trim();
+      const p = document.getElementById("passwordInput").value.trim();
+      if (u === AUTH_USER && p === AUTH_PASS) {
+        closeLoginModal();
+        document.getElementById("landingView").style.display = "none";
+        document.getElementById("dashboardView").style.display = "block";
+        document.getElementById("navLoginBtn").style.display = "none";
+        document.getElementById("navLogoutBtn").style.display = "inline-flex";
+        renderQueueUI();
+        drawChart();
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    }
+
+    function logout() {
+      if (simInterval) {
+        clearInterval(simInterval);
+        simInterval = null;
+        document.getElementById("simToggle").checked = false;
+      }
+      document.getElementById("dashboardView").style.display = "none";
+      document.getElementById("landingView").style.display = "block";
+      document.getElementById("navLoginBtn").style.display = "inline-flex";
+      document.getElementById("navLogoutBtn").style.display = "none";
+    }
+
+    // Connect immediately on load so Patient QR Booking works live too!
+    function connectMQTT() {
+      if (mqttClient) mqttClient.end();
+      const clientId = "web-queueflow-" + Math.random().toString(16).substring(2, 6);
+      const mqttBadge = document.getElementById("mqttBadge");
+      const mqttText = document.getElementById("mqttStatusText");
+
+      mqttClient = mqtt.connect(brokerUrl, {
+        clientId: clientId,
+        clean: true,
+        reconnectPeriod: 3000
+      });
+
+      mqttClient.on("connect", () => {
+        if (mqttBadge) {
+          mqttBadge.className = "badge online";
+          mqttText.textContent = "HiveMQ Cloud: Connected";
+        }
+        mqttClient.subscribe([TOPIC_TELEMETRY, TOPIC_STATUS]);
+      });
+
+      mqttClient.on("reconnect", () => {
+        if (mqttBadge) {
+          mqttBadge.className = "badge";
+          mqttText.textContent = "HiveMQ: Reconnecting...";
+        }
+      });
+
+      mqttClient.on("message", (topic, payload) => {
+        const msg = payload.toString();
+        if (topic === TOPIC_STATUS) {
+          const espBadge = document.getElementById("espBadge");
+          const espText = document.getElementById("espStatusText");
+          if (espBadge) {
+            if (msg === "online") {
+              espBadge.className = "badge online";
+              espText.textContent = "ESP32: Online";
+            } else {
+              espBadge.className = "badge offline";
+              espText.textContent = "ESP32: Offline";
+            }
+          }
+        } else if (topic === TOPIC_TELEMETRY && !document.getElementById("simToggle")?.checked) {
+          try {
+            const data = JSON.parse(msg);
+            const prevServing = queueState.serving;
+            queueState.serving = Number(data.serving ?? queueState.serving);
+            queueState.total   = Number(data.total ?? queueState.total);
+            queueState.waiting = Math.max(0, queueState.total - queueState.serving);
+            renderQueueUI();
+
+            if (data.event === "NEXT" || data.event === "RECALL" || queueState.serving > prevServing) {
+              announceArabicVoice();
+            }
+          } catch (err) {
+            console.error("Telemetry parse error:", err);
+          }
+        }
+      });
+    }
+
+    function reconnectCustomBroker() {
+      brokerUrl = document.getElementById("brokerInput").value.trim();
+      connectMQTT();
+    }
+
+    function renderQueueUI() {
+      // Hero Patient View
+      document.getElementById("heroServingNum").textContent = pad2(queueState.serving);
+      document.getElementById("heroWaitingNum").textContent = pad2(queueState.waiting);
+
+      // Dashboard View
+      document.getElementById("dashServing").textContent = pad2(queueState.serving);
+      document.getElementById("dashWaiting").textContent = pad2(queueState.waiting);
+      document.getElementById("dashTotal").textContent   = pad2(queueState.total);
+      document.getElementById("dashEstWait").textContent =
+        currentLang === "ar"
+          ? `الوقت المتوقع: ${queueState.waiting * 8} دقيقة`
+          : `Est. wait: ${queueState.waiting * 8} mins`;
+
+      document.getElementById("lastUpdateText").textContent =
+        (currentLang === "ar" ? "آخر مزامنة: " : "Last synced: ") + new Date().toLocaleTimeString();
+
+      // Update patient's personal ticket status if booked
+      if (queueState.lastBookedByMe !== null) {
+        const ahead = Math.max(0, queueState.lastBookedByMe - queueState.serving);
+        document.getElementById("myTicketNum").textContent = pad2(queueState.lastBookedByMe);
+        document.getElementById("myWaitEstimate").textContent =
+          ahead === 0
+            ? (currentLang === "ar" ? "دورك الآن! تفضل بالدخول لغرفة الكشف." : "It's your turn now! Please proceed.")
+            : (currentLang === "ar"
+                ? `عدد المنتظرين قبلك: ${ahead} | الوقت المتوقع: ${ahead * 8} دقيقة`
+                : `People ahead of you: ${ahead} | Est. wait: ${ahead * 8} mins`);
+      }
+    }
+
+    function bookPatientTicket() {
+      queueState.total += 1;
+      queueState.waiting = Math.max(0, queueState.total - queueState.serving);
+      queueState.lastBookedByMe = queueState.total;
+      document.getElementById("patientTicketBox").style.display = "block";
+      renderQueueUI();
+      sendQueueCommand("WALKIN");
+    }
+
+    function sendQueueCommand(cmd) {
+      // Optimistic local update for responsive UI even if testing offline
+      if (cmd === "NEXT" && queueState.serving < queueState.total) {
+        queueState.serving += 1;
+        announceArabicVoice();
+      } else if (cmd === "WALKIN") {
+        // If triggered from dashboard button directly
+        if (document.getElementById("dashboardView").style.display === "block") {
+          queueState.total += 1;
+        }
+      } else if (cmd === "RECALL") {
+        announceArabicVoice();
+      } else if (cmd === "RESET") {
+        queueState.serving = 0;
+        queueState.total = 0;
+        queueState.lastBookedByMe = null;
+        document.getElementById("patientTicketBox").style.display = "none";
+      }
+      queueState.waiting = Math.max(0, queueState.total - queueState.serving);
+      renderQueueUI();
+
+      if (mqttClient && mqttClient.connected) {
+        mqttClient.publish(TOPIC_CONTROL, JSON.stringify({ cmd: cmd }));
+      }
+    }
+
+    function announceArabicVoice() {
+      if (!("speechSynthesis" in window) || queueState.serving <= 0) return;
+      window.speechSynthesis.cancel();
+      const text = currentLang === "ar"
+        ? `العميل رقم ${queueState.serving}، تفضل بالدخول إلى غرفة الكشف`
+        : `Patient number ${queueState.serving}, please proceed to the examination room`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = currentLang === "ar" ? "ar-EG" : "en-US";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleSimulation() {
+      const active = document.getElementById("simToggle").checked;
+      const espBadge = document.getElementById("espBadge");
+      const espText = document.getElementById("espStatusText");
+
+      if (active) {
+        espBadge.className = "badge online";
+        espText.textContent = "ESP32: Demo Mode";
+        queueState.total = 5;
+        queueState.serving = 2;
+        queueState.waiting = 3;
+        renderQueueUI();
+        simInterval = setInterval(() => {
+          queueState.total += 1;
+          if (queueState.serving < queueState.total - 1 && Math.random() > 0.45) {
+            queueState.serving += 1;
+          }
+          queueState.waiting = Math.max(0, queueState.total - queueState.serving);
+          renderQueueUI();
+        }, 4000);
+      } else {
+        clearInterval(simInterval);
+        simInterval = null;
+        espBadge.className = "badge offline";
+        espText.textContent = "ESP32: Offline";
+      }
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById("queueChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const labels = ["10am", "11am", "12pm", "1pm", "5pm", "6pm", "7pm", "8pm"];
+      const maxVal = 22;
+      const barW = (w / trafficSeries.length) * 0.55;
+      const gap = (w / trafficSeries.length);
+
+      trafficSeries.forEach((val, i) => {
+        const barH = (val / maxVal) * (h - 45);
+        const x = i * gap + (gap - barW) / 2;
+        const y = h - barH - 25;
+
+        ctx.fillStyle = val >= 15 ? "#f59e0b" : "#0f766e";
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, barH, 6);
+        ctx.fill();
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "12px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(labels[i], x + barW / 2, h - 8);
+        ctx.fillText(val, x + barW / 2, y - 6);
+      });
+    }
+
+    // Boot MQTT connection automatically
+    connectMQTT();
+  </script>
+</body>
+</html>
